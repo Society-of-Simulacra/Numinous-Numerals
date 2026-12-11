@@ -121,6 +121,12 @@
       cursor: pointer;
     }
 
+    /* v1.10.24 FBA-only cards grey out at 0% FBA — visual only, still fully interactive */
+    .fba-inactive-card {
+      opacity: 0.55;
+      filter: grayscale(0.3);
+    }
+
     /* v1.10.14 "Default" bubble: temporary chip-label bubble shown on tap when the
        value the why-chip explains is still at its local default */
     #whyBubble {
@@ -209,7 +215,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.23 • Constants verified 2026-12-11
+            v1.10.24 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -697,7 +703,7 @@
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label for="inputFbaFuelSurcharge" class="text-xs font-semibold text-slate-800">FBA Fuel &amp; Logistics Surcharge (%)</label>
-            <span id="dispFbaFuelSurcharge" class="text-xs font-bold text-amber-700 tabular-nums">+$0.17/u → $4.92/u</span>
+            <span id="dispFbaFuelSurcharge" class="px-2 py-0.5 rounded-full text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-300 tabular-nums">+$0.17/u → $4.92/u</span>
           </div>
           <input
             type="number"
@@ -2583,7 +2589,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.23';
+    const CURRENT_VERSION = '1.10.24';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3455,7 +3461,11 @@
         seasonBadge.textContent = m.fbaSeasonMode === 'peak' ? 'Forced → Peak' : 'Forced → Non-peak';
         seasonBadge.className = badgeBase + 'bg-sky-50 text-sky-800 border-sky-200';
       }
-      document.querySelectorAll('.fba-active-note').forEach((el) => el.classList.toggle('font-bold', !fbaActive));
+      document.querySelectorAll('.fba-active-note').forEach((el) => {
+        el.classList.toggle('font-bold', !fbaActive);
+        const card = el.closest('.rounded-xl');
+        if (card) card.classList.toggle('fba-inactive-card', !fbaActive);
+      });
       renderPackageEstimate();
       document.getElementById('inputEstWeightG').value = String(state.estWeightG);
       document.getElementById('inputEstL').value = String(state.estL);
