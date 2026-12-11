@@ -228,7 +228,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.28 • Constants verified 2026-12-11
+            v1.10.29 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -625,7 +625,7 @@
           />
           <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
             <span class="why-chip">Why 100% FBM</span>
-            <strong>Starting fully FBM is deliberate:</strong> with zero FBA volume there are no FBA fulfillment, fuel, storage, or inbound placement fees to guess at — FlagShip's real per-order cost is known, margin stays protected while keyword conversion is still unproven, and FBA can be dialed in with this slider once volume justifies it. Amazon's take is <strong>both a percentage and fees</strong>; at 0% FBA only the 15% referral applies, carried by the price via the +17.647% referral-recovery adjustment (see the referral slider above). Defaults to 100% FBM / 0% FBA.
+            <strong>Starting fully FBM is deliberate:</strong> with zero FBA volume there are no FBA fulfillment, fuel, storage, or inbound placement fees to guess at — FlagShip's real per-order cost is known, margin stays protected while keyword conversion is still unproven, and FBA can be dialed in with this slider once volume justifies it. At scale, Amazon's fulfillment network is expected to supersede in-house metrics — the head-to-head section below shows exactly when that switch starts paying. Amazon's take is <strong>both a percentage and fees</strong>; at 0% FBA only the 15% referral applies, carried by the price via the +17.647% referral-recovery adjustment (see the referral slider above). Defaults to 100% FBM / 0% FBA.
           </p>
           <label class="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-700 cursor-pointer">
             <input
@@ -1494,7 +1494,7 @@
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        <strong>What Amazon's tool does:</strong> the FBA Revenue Calculator is free (public version, or Seller Central → <em>Inventory</em>) and estimates referral, fulfillment, and storage fees for one product, side-by-side for "Amazon fulfillment" vs "Your fulfillment," with net proceeds and margin per unit. <strong>What it doesn't cover:</strong> ad spend &amp; CPC, your courier and packaging costs, payment gateway fees, GS1 UPC amortization, the fixed monthly stack, storage scaling by FBA share, or the referral break-even price uplift — this page models all of them. Tap any amber plate for the source of its number.
+        <strong>What Amazon's tool does:</strong> the FBA Revenue Calculator is free (public version, or Seller Central → <em>Inventory</em>) and estimates referral, fulfillment, and storage fees for one product, side-by-side for "Amazon fulfillment" vs "Your fulfillment," with net proceeds and margin per unit. <strong>What it doesn't cover:</strong> ad spend &amp; CPC, your courier and packaging costs, payment gateway fees, GS1 UPC amortization, the fixed monthly stack, storage scaling by FBA share, or the referral break-even price uplift — this page models all of them. This model starts 100% FBM deliberately (known per-order costs while conversion is unproven) and expects FBA to supersede in-house fulfillment at scale — the gap row below shows exactly when that switch starts paying. Tap any amber plate for the source of its number.
       </p>
 
       <div class="overflow-x-auto -mx-1 px-1">
@@ -1543,9 +1543,9 @@
               <td class="py-2"><span id="h2hNetFbm" class="h2h-plate" data-why-text="Model: gross order (incl. referral break-even uplift) minus referral, your courier + packaging + gateway, COGS, and UPC label cost — at 100% FBM. Amazon never charges storage or FBA fees here.">—</span></td>
             </tr>
             <tr class="align-top">
-              <td class="py-2 pr-2 font-bold text-slate-900">FBM advantage per order</td>
+              <td class="py-2 pr-2 font-bold text-slate-900">Start-FBM gap per order (FBM − FBA)</td>
               <td class="py-2 pr-2 text-slate-600">—</td>
-              <td class="py-2"><span id="h2hDelta" class="h2h-plate" data-why-text="100% FBM contribution minus 100% FBA contribution, per order, at your current inputs. Positive = starting fully FBM keeps more per order; switch rows above show exactly which fees close that gap as the FBA % rises.">—</span></td>
+              <td class="py-2"><span id="h2hDelta" class="h2h-plate" data-why-text="100% FBM contribution minus 100% FBA contribution, per order, at your current inputs. Negative is expected once Amazon's fulfillment beats your courier + packaging cost — that is exactly why the model starts 100% FBM (known costs, no FBA fees while conversion is unproven) and the FBA % slider hands volume to Amazon as scale justifies it. Positive means in-house still keeps more per order.">—</span></td>
             </tr>
           </tbody>
         </table>
@@ -2684,7 +2684,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.28';
+    const CURRENT_VERSION = '1.10.29';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3815,7 +3815,7 @@
         set('h2hNetFba', `${formatCAD(fbaM.blendedContributionPerOrder)}/order`);
         set('h2hNetFbm', `${formatCAD(fbmM.blendedContributionPerOrder)}/order`);
         const delta = fbmM.blendedContributionPerOrder - fbaM.blendedContributionPerOrder;
-        set('h2hDelta', `${delta >= 0 ? '+' : ''}${formatCAD(delta)}/order in favour of ${delta >= 0 ? 'FBM' : 'FBA'}`);
+        set('h2hDelta', `${delta >= 0 ? '+' : '−'}${formatCAD(Math.abs(delta))}/order — ${delta >= 0 ? 'in-house keeps more' : 'FBA ahead (expected at scale)'}`);
       }
 
       set('h2hInPrice', formatCAD(m.retailPrice));
