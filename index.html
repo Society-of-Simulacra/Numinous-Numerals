@@ -209,7 +209,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.22 • Constants verified 2026-12-11
+            v1.10.23 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -688,7 +688,8 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $4.75</span>
-            Per-unit pick, pack &amp; shipping fee when Amazon ships (active when FBA % &gt; 0); separate from monthly warehouse storage. This is the <strong>base tier rate only</strong> — Amazon stacks a 3.5% fuel surcharge on it (field below) and holiday peak rates apply Oct 15–Jan 14, so set the tier rate Seller Central currently quotes for your size/weight.
+            <span class="fba-active-note">Inactive when FBA % = 0.</span>
+            Per-unit pick, pack &amp; shipping fee when Amazon ships; separate from monthly warehouse storage. This is the <strong>base tier rate only</strong> — Amazon stacks a 3.5% fuel surcharge on it (field below) and holiday peak rates apply Oct 15–Jan 14, so set the tier rate Seller Central currently quotes for your size/weight.
           </p>
         </div>
 
@@ -716,9 +717,12 @@
 
         <!-- FBA Rate Seasonality & Granular Rates (v1.10) -->
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <label for="inputFbaSeason" class="text-xs font-semibold text-slate-800">FBA Rate Season</label>
-            <span id="dispFbaSeason" class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">Auto → Non-peak</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold tabular-nums text-slate-500"><span class="season-date" data-why-text="Peak window start — Amazon.ca holiday peak fulfillment rates run Oct 15–Jan 14 (≈ +6% here, measured from published standard-tier rates: $9.60 → $10.17 at 1.5 kg). Source: Amazon.ca Seller Central holiday peak rate card.">Oct 15</span>–<span class="season-date" data-why-text="Peak window end — non-peak rates resume Jan 15. Source: Amazon.ca Seller Central holiday peak rate card.">Jan 14</span></span>
+              <span id="dispFbaSeason" class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">Auto → Non-peak</span>
+            </div>
           </div>
           <select
             id="inputFbaSeason"
@@ -850,7 +854,8 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $28.00</span>
-            Billed monthly per cubic foot / carton footprint when inventory sits in Amazon warehouses (active when FBA % &gt; 0).
+            <span class="fba-active-note">Inactive when FBA % = 0.</span>
+            Billed monthly per cubic foot / carton footprint when inventory sits in Amazon warehouses.
           </p>
         </div>
 
@@ -2578,7 +2583,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.22';
+    const CURRENT_VERSION = '1.10.23';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3444,16 +3449,13 @@
       const seasonBadge = document.getElementById('dispFbaSeason');
       const badgeBase = 'px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums border ';
       if (m.fbaSeasonMode === 'auto') {
-        if (m.fbaSeasonPeak) {
-          seasonBadge.innerHTML = 'Auto → PEAK (<span class="season-date" data-why-text="Peak window start — Amazon.ca holiday peak fulfillment rates run Oct 15–Jan 14 (≈ +6% here, measured from published standard-tier rates: $9.60 → $10.17 at 1.5 kg). Source: Amazon.ca Seller Central holiday peak rate card.">Oct 15</span>–<span class="season-date" data-why-text="Peak window end — non-peak rates resume Jan 15. Source: Amazon.ca Seller Central holiday peak rate card.">Jan 14</span>)';
-        } else {
-          seasonBadge.textContent = 'Auto → Non-peak';
-        }
+        seasonBadge.textContent = m.fbaSeasonPeak ? 'Auto → PEAK' : 'Auto → Non-peak';
         seasonBadge.className = badgeBase + (m.fbaSeasonPeak ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200');
       } else {
         seasonBadge.textContent = m.fbaSeasonMode === 'peak' ? 'Forced → Peak' : 'Forced → Non-peak';
         seasonBadge.className = badgeBase + 'bg-sky-50 text-sky-800 border-sky-200';
       }
+      document.querySelectorAll('.fba-active-note').forEach((el) => el.classList.toggle('font-bold', !fbaActive));
       renderPackageEstimate();
       document.getElementById('inputEstWeightG').value = String(state.estWeightG);
       document.getElementById('inputEstL').value = String(state.estL);
