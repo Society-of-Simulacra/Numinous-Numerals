@@ -127,6 +127,19 @@
       filter: grayscale(0.3);
     }
 
+    /* v1.10.27 head-to-head live plates (same amber pill styling as fee plates) */
+    .h2h-plate {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      cursor: pointer;
+    }
+
     /* v1.10.14 "Default" bubble: temporary chip-label bubble shown on tap when the
        value the why-chip explains is still at its local default */
     #whyBubble {
@@ -215,7 +228,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.27 • Constants verified 2026-12-11
+            v1.10.28 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -1470,6 +1483,88 @@
       </div>
     </section>
 
+    <!-- 4C. HEAD-TO-HEAD VS AMAZON'S FBA REVENUE CALCULATOR -->
+    <section id="sec-headtohead" aria-label="Head-to-Head vs Amazon FBA Revenue Calculator" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">4C. Head-to-Head vs Amazon's FBA Revenue Calculator</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Fee-by-fee comparison for this SKU against Amazon's own free tool. Every live number below is computed from the model above — change any input and this table follows.</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 tabular-nums shrink-0 self-start">Live</span>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        <strong>What Amazon's tool does:</strong> the FBA Revenue Calculator is free (public version, or Seller Central → <em>Inventory</em>) and estimates referral, fulfillment, and storage fees for one product, side-by-side for "Amazon fulfillment" vs "Your fulfillment," with net proceeds and margin per unit. <strong>What it doesn't cover:</strong> ad spend &amp; CPC, your courier and packaging costs, payment gateway fees, GS1 UPC amortization, the fixed monthly stack, storage scaling by FBA share, or the referral break-even price uplift — this page models all of them. Tap any amber plate for the source of its number.
+      </p>
+
+      <div class="overflow-x-auto -mx-1 px-1">
+        <table class="w-full text-xs border-collapse min-w-[540px]">
+          <thead>
+            <tr class="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-200">
+              <th class="py-1.5 pr-2 font-semibold">Fee / Measure</th>
+              <th class="py-1.5 pr-2 font-semibold">Amazon publishes</th>
+              <th class="py-1.5 font-semibold">This model (live)</th>
+            </tr>
+          </thead>
+          <tbody class="tabular-nums">
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">Referral fee / unit</td>
+              <td class="py-2 pr-2 text-slate-600">15% of item + shipping (Toys &amp; Games), min $0.40</td>
+              <td class="py-2"><span id="h2hReferral" class="h2h-plate" data-why-text="Referral: 15% of (item price + shipping charge) for Toys & Games on Amazon.ca, minimum $0.40. Source: Seller Central CA referral schedule (help ID GC3Q44PBK8BXQW3Z), verified 2026-12-11. The +17.647% default uplift grosses the order up so the 15% fee is exactly self-funded.">—</span></td>
+            </tr>
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">FBA fulfillment / unit</td>
+              <td class="py-2 pr-2 text-slate-600">$4.75 standard base • peak +6% (Oct 15–Jan 14) • fuel 3.5% • Low-Price −$0.80 under CA$14 • DG +$0.11</td>
+              <td class="py-2"><span id="h2hFulfill" class="h2h-plate" data-why-text="Effective FBA fulfillment = base $4.75 with any active adjusters: peak +6% (Oct 15–Jan 14), fuel surcharge 3.5%, Low-Price −$0.80 (item under CA$14), dangerous goods +$0.11. Source: Seller Central CA FBA rate card, verified 2026-12-11.">—</span></td>
+            </tr>
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">Warehouse storage / month</td>
+              <td class="py-2 pr-2 text-slate-600">Age-based unified fee (≤180-day rate unchanged from today's monthly), or classic monthly storage</td>
+              <td class="py-2"><span id="h2hStorage" class="h2h-plate" data-why-text="Monthly storage: uses your unified age-based rate when entered (>0, replaces classic storage), otherwise your Warehouse Storage input. Optional scaling by FBA share multiplies it by the FBA %. Source: Seller Central storage fee guidance, verified 2026-12-11.">—</span></td>
+            </tr>
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">Inbound placement</td>
+              <td class="py-2 pr-2 text-slate-600">$0 Amazon-optimized (≥5 identical cartons/item) • $0.14–$1.90/u standard minimal split (2026 range)</td>
+              <td class="py-2"><span id="h2hInbound" class="h2h-plate" data-why-text="Inbound placement: $0.60/u is a conservative planning value inside Amazon's published standard-size minimal-split range ($0.14–$1.90/u); Amazon-optimized splits (5+ identical cartons) are $0.00. Amortized monthly = rate × your units inbound. Source: Seller Central inbound placement fee guidance, verified 2026-12-11.">—</span></td>
+            </tr>
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">FBM fulfillment / order (your side)</td>
+              <td class="py-2 pr-2 text-slate-600">Not modeled — Amazon's tool asks you to type your own fulfillment cost</td>
+              <td class="py-2"><span id="h2hFbmFulfill" class="h2h-plate" data-why-text="Your FBM cost per order = FlagShip courier ($11.50 planning) + mailer box ($1.35) + WooCommerce gateway (2.9% + $0.30). Amazon's calculator only sees this if you enter it manually in 'Your fulfillment'.">—</span></td>
+            </tr>
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">Net contribution / order — 100% FBA</td>
+              <td class="py-2 pr-2 text-slate-600">Amazon's "Amazon fulfillment" column (net proceeds; it excludes COGS unless you enter it)</td>
+              <td class="py-2"><span id="h2hNetFba" class="h2h-plate" data-why-text="Model: gross order (incl. referral break-even uplift) minus referral, effective FBA fulfillment, storage per order, inbound per order, COGS, and UPC label cost — at 100% FBA with your current fee settings.">—</span></td>
+            </tr>
+            <tr class="border-b border-slate-100 align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">Net contribution / order — 100% FBM</td>
+              <td class="py-2 pr-2 text-slate-600">Amazon's "Your fulfillment" column (net proceeds; it excludes COGS unless you enter it)</td>
+              <td class="py-2"><span id="h2hNetFbm" class="h2h-plate" data-why-text="Model: gross order (incl. referral break-even uplift) minus referral, your courier + packaging + gateway, COGS, and UPC label cost — at 100% FBM. Amazon never charges storage or FBA fees here.">—</span></td>
+            </tr>
+            <tr class="align-top">
+              <td class="py-2 pr-2 font-bold text-slate-900">FBM advantage per order</td>
+              <td class="py-2 pr-2 text-slate-600">—</td>
+              <td class="py-2"><span id="h2hDelta" class="h2h-plate" data-why-text="100% FBM contribution minus 100% FBA contribution, per order, at your current inputs. Positive = starting fully FBM keeps more per order; switch rows above show exactly which fees close that gap as the FBA % rises.">—</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3 space-y-1.5">
+        <p class="text-xs font-bold text-slate-900">Run Amazon's calculator yourself (free, ~2 minutes)</p>
+        <ol class="text-xs text-slate-600 leading-relaxed list-decimal ml-4 space-y-1">
+          <li>Open the public FBA Revenue Calculator (sell.amazon.com → Pricing → "Estimate fees", or Seller Central → Inventory) and pick <strong>Define a product</strong>.</li>
+          <li>Enter: category <strong>Toys &amp; Games</strong>, item price <span id="h2hInPrice" class="font-bold text-slate-900 tabular-nums">—</span>, shipping <span id="h2hInShip" class="font-bold text-slate-900 tabular-nums">—</span>, weight <span id="h2hInWeight" class="font-bold text-slate-900 tabular-nums">—</span>, dimensions <span id="h2hInDims" class="font-bold text-slate-900 tabular-nums">—</span>.</li>
+          <li>Its "Amazon fulfillment" referral + fulfillment figures should match the amber plates above (same published rates, same date-verified constants). Differences you may see: Amazon's net proceeds exclude COGS unless you type it in, and its storage line uses its own defaults for your entry.</li>
+        </ol>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        Sources: Seller Central Canada referral &amp; FBA rate cards (help ID GC3Q44PBK8BXQW3Z), inbound placement guidance, and sell.amazon.ca/pricing (dangerous-goods surcharge, refund administration fee) — all verified 2026-12-11. Amazon labels its calculator outputs as estimates; this page labels every planning value the same way and never invents a fee.
+      </p>
+    </section>
+
     <!-- 5. TRADEMARKED BRAND VS. UNBRANDED PARTNERSHIP IMPACT -->
     <section id="sec-partnership" aria-label="Trademark vs Unbranded Partnership Impact" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
@@ -2589,7 +2684,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.27';
+    const CURRENT_VERSION = '1.10.28';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3669,8 +3764,64 @@
         <div class="flex justify-between mt-1"><span class="text-slate-600">Est. Contrib. / Order:</span><span class="font-bold text-emerald-700">${formatCAD(m.blendedContributionPerOrder)}</span></div>
       `;
 
+      renderHeadToHead(m);
       renderPresetBanner(m);
       updateCharts(m);
+    }
+
+    /**
+     * v1.10.27 Head-to-Head vs Amazon's FBA Revenue Calculator: re-runs the model
+     * at 0% and 100% FBA (pure channels) with every other input unchanged, fills
+     * the live plates in section 4C, and restores the user's FBA share.
+     */
+    function renderHeadToHead(m) {
+      const set = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      let fbmM = null;
+      let fbaM = null;
+      const savedShare = state.amazonSharePct;
+      try {
+        state.amazonSharePct = 0;
+        fbmM = computeModel();
+        state.amazonSharePct = 100;
+        fbaM = computeModel();
+      } catch (err) {
+        /* leave plates as-is rather than break the page */
+      } finally {
+        state.amazonSharePct = savedShare;
+      }
+
+      set('h2hReferral', `${formatCAD(m.fbaReferralFee)}/u (15% of ${formatCAD(m.orderGrossProceeds)})`);
+
+      const parts = [];
+      if (m.fbaLowPriceEligible) parts.push('Low-Price −$0.80');
+      if (m.fbaDangerousGoods) parts.push('DG +$0.11');
+      if (m.fbaPeakUpliftPct > 0 && m.fbaSeasonPeak) parts.push(`peak +${m.fbaPeakUpliftPct}%`);
+      if (m.fbaFuelSurchargePct > 0) parts.push(`fuel ${m.fbaFuelSurchargePct}%`);
+      set('h2hFulfill', `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u (base ${formatCAD(m.fbaFulfillmentPerUnit)}${parts.length ? ' + ' + parts.join(' + ') : ''})`);
+
+      const storageLabel = m.unifiedStorageActive ? 'unified age-based' : 'classic monthly';
+      set('h2hStorage', `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo ${storageLabel}${m.fbaShare > 0 ? ` • ${formatCAD(m.warehouseStoragePerOrder)}/order at ${Math.round(m.fbaShare * 100)}% FBA` : ''}`);
+
+      set('h2hInbound', m.fbaInboundPerUnit > 0
+        ? `${formatCAD(m.activeFbaInboundMonthly)}/mo (${formatCAD(m.fbaInboundPerUnit)}/u × ${m.fbaInboundUnitsPerMonth} u)`
+        : `$0.00/mo (no rate entered — Amazon-optimized = $0.00)`);
+
+      set('h2hFbmFulfill', `${formatCAD(m.fbmFulfillmentAndGateway)}/order (courier ${formatCAD(m.courierCost)} + box ${formatCAD(m.packagingCost)} + gateway ${formatCAD(m.wooGatewayFee)})`);
+
+      if (fbmM && fbaM) {
+        set('h2hNetFba', `${formatCAD(fbaM.blendedContributionPerOrder)}/order`);
+        set('h2hNetFbm', `${formatCAD(fbmM.blendedContributionPerOrder)}/order`);
+        const delta = fbmM.blendedContributionPerOrder - fbaM.blendedContributionPerOrder;
+        set('h2hDelta', `${delta >= 0 ? '+' : ''}${formatCAD(delta)}/order in favour of ${delta >= 0 ? 'FBM' : 'FBA'}`);
+      }
+
+      set('h2hInPrice', formatCAD(m.retailPrice));
+      set('h2hInShip', formatCAD(m.shippingCharged));
+      set('h2hInWeight', `${Math.round(Number(state.estWeightG) || 0)} g`);
+      set('h2hInDims', `${Number(state.estL) || 0}×${Number(state.estW) || 0}×${Number(state.estH) || 0} cm`);
     }
 
     /**
