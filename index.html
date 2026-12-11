@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.4 • Constants verified 2026-12-11
+            v1.10.5 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -612,12 +612,12 @@
               onchange="handleScaleStorageToggle(this.checked)"
               class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
             />
-            <span>Scale warehouse storage with FBA share (off = any FBA &gt; 0% charges the full amount)</span>
+            <span><strong>Scale FBA monthly costs with FBA share</strong> — On: Amazon's monthly overhead scales with your split (25% FBA = 25% of the bill). Off: any FBA share above 0% charges the full monthly bill. Currently covers warehouse storage; future FBA monthly costs will join it.</span>
           </label>
           <div id="fbaShareNotice" class="hidden mt-2 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-2 text-[11px] text-sky-900">
             <span id="fbaShareNoticeText"></span>
             <div class="flex flex-wrap gap-2 mt-1.5">
-              <button type="button" onclick="applyScaleStorageFromNotice()" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white hover:bg-sky-700 cursor-pointer">Yes, scale FBA storage</button>
+              <button type="button" onclick="applyScaleStorageFromNotice()" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white hover:bg-sky-700 cursor-pointer">Yes, scale monthly FBA costs</button>
               <button type="button" onclick="hideFbaShareNotice()" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 cursor-pointer">Keep as-is</button>
             </div>
           </div>
@@ -2343,7 +2343,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.4';
+    const CURRENT_VERSION = '1.10.5';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2422,7 +2422,7 @@
       { key: 'fbaLowPriceDiscount', id: 'chkLowPriceFba', label: 'Low-Price FBA Discount' },
       { key: 'fbaDangerousGoods', id: 'chkDangerousGoods', label: 'Dangerous Goods (+$0.11/u)' },
       { key: 'monthlyWarehouseStorage', id: 'inputMonthlyWarehouseStorage', label: 'Warehouse Storage ($/mo)' },
-      { key: 'scaleStorageWithFbaShare', id: 'chkScaleStorage', label: 'Scale Storage with FBA Share' },
+      { key: 'scaleStorageWithFbaShare', id: 'chkScaleStorage', label: 'Scale FBA Monthly Costs with Share' },
       { key: 'amazonSharePct', id: 'sliderAmazonShare', label: 'FBA Share (%)' },
       { key: 'gatewayPct', id: 'inputGatewayPct', label: 'WooGateway (%)' },
       { key: 'gatewayFixed', id: 'inputGatewayFixed', label: 'WooGateway Fixed ($)' },
@@ -2602,7 +2602,7 @@
       if (!el || state.scaleStorageWithFbaShare) return;
       const txt = document.getElementById('fbaShareNoticeText');
       if (txt) {
-        txt.textContent = `Channel split set to ${Math.round(state.amazonSharePct)}% FBA. Per-order costs (FBA fulfillment, FBM courier/gateway) already re-blend and the charts recompute automatically — should the monthly warehouse storage scale to match the new share too?`;
+        txt.textContent = `Channel split set to ${Math.round(state.amazonSharePct)}% FBA. Per-order costs (FBA fulfillment, FBM courier/gateway) already re-blend and the charts recompute automatically — should Amazon's monthly overhead (currently warehouse storage) scale to match the new share too?`;
       }
       el.classList.remove('hidden');
     }
