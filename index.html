@@ -142,7 +142,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.03 • Constants verified 2026-12-11
+            v1.04 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -1425,7 +1425,9 @@
       } catch (_err) {
         // Sandboxed iframe or private mode — fall back cleanly to in-memory state
       }
-      return {};
+      // v1.04: first recommended action is pre-checked for first-time visitors;
+      // any toggle (including unchecking it) persists and overrides this default.
+      return { act_flagship: true };
     }
 
     function safeWriteCompletedActions(map) {
@@ -1828,9 +1830,9 @@
       const totalRevenue = totalOrders * orderGrossProceeds;
       const adRevenue = adOrders * orderGrossProceeds;
 
-      // FBA fees split into per-unit pick/pack/shipping (+ 15% referral) vs. monthly warehouse storage
-      const fbaReferralFee = Math.max(0.40, 0.15 * orderGrossProceeds);
-      const fbaUnitFeePerOrder = fbaReferralFee + fbaFulfillmentPerUnit;
+      // Amazon charges the 15% referral fee (min $0.40) on EVERY Amazon sale — FBM and FBA alike.
+      // FBA pick/pack/ship fees apply only to the FBA share; monthly storage only when any FBA is used.
+      const amazonReferralFee = Math.max(0.40, 0.15 * orderGrossProceeds);
       const activeMonthlyWarehouseStorage = fbaShare > 0 ? monthlyWarehouseStorage : 0;
       const warehouseStoragePerOrder = totalOrders > 0 ? activeMonthlyWarehouseStorage / totalOrders : 0;
 
@@ -1839,7 +1841,8 @@
       const fbmFulfillmentAndGateway = courierCost + packagingCost + wooGatewayFee;
 
       const blendedChannelCostPerOrder =
-        fbaShare * fbaUnitFeePerOrder +
+        amazonReferralFee +
+        fbaShare * fbaFulfillmentPerUnit +
         fbmShare * fbmFulfillmentAndGateway +
         warehouseStoragePerOrder +
         upc.upcLabelCostPerUnit;
@@ -1888,8 +1891,7 @@
         totalOrders,
         totalRevenue,
         adRevenue,
-        fbaReferralFee,
-        fbaUnitFeePerOrder,
+        fbaReferralFee: amazonReferralFee,
         wooGatewayFee,
         fbmFulfillmentAndGateway,
         blendedChannelCostPerOrder,
@@ -2380,17 +2382,19 @@
       // 4B. Per-Unit Economics Breakdown Chart
       const unitCanvas = document.getElementById('unitChartCanvas');
       if (unitCanvas) {
-        const unitLabels = ['Order Gross', 'COGS', 'FBM Ship+GW', 'FBA Unit+Store', 'Net / Order'];
+        const unitLabels = ['Order Gross', 'COGS', 'Referral', 'FBM Ship+GW', 'FBA Unit+Store', 'Net / Order'];
         const unitValues = [
           Number(m.orderGrossProceeds.toFixed(2)),
           Number(m.cogs.toFixed(2)),
+          Number(m.fbaReferralFee.toFixed(2)),
           Number((m.fbmShare * m.fbmFulfillmentAndGateway).toFixed(2)),
-          Number((m.fbaShare * m.fbaUnitFeePerOrder + m.warehouseStoragePerOrder).toFixed(2)),
+          Number((m.fbaShare * m.fbaFulfillmentPerUnit + m.warehouseStoragePerOrder).toFixed(2)),
           Number(m.blendedContributionPerOrder.toFixed(2))
         ];
         const barColors = [
           '#4f46e5',
           '#64748b',
+          '#be123c',
           '#0284c7',
           '#d97706',
           m.blendedContributionPerOrder >= 0 ? '#059669' : '#e11d48'
@@ -2513,11 +2517,12 @@
       document.getElementById('inputPackagingCost').value = m.packagingCost.toFixed(2);
       document.getElementById('dispPackagingCost').textContent = formatCAD(m.packagingCost);
 
+      const fbaActive = m.fbaShare > 0;
       document.getElementById('inputFbaFulfillmentPerUnit').value = m.fbaFulfillmentPerUnit.toFixed(2);
-      document.getElementById('dispFbaFulfillmentPerUnit').textContent = formatCAD(m.fbaFulfillmentPerUnit);
+      document.getElementById('dispFbaFulfillmentPerUnit').textContent = fbaActive ? `${formatCAD(m.fbaFulfillmentPerUnit)}/u` : '$0.00/u (inactive — 0% FBA)';
 
       document.getElementById('inputMonthlyWarehouseStorage').value = m.monthlyWarehouseStorage.toFixed(2);
-      document.getElementById('dispMonthlyWarehouseStorage').textContent = `${formatCAD(m.monthlyWarehouseStorage)}/mo`;
+      document.getElementById('dispMonthlyWarehouseStorage').textContent = fbaActive ? `${formatCAD(m.monthlyWarehouseStorage)}/mo` : '$0.00/mo (inactive — 0% FBA)';
 
       document.getElementById('inputAdSpend').value = m.adSpend.toFixed(2);
       document.getElementById('dispAdSpend').textContent = `${formatCAD(m.adSpend)}/mo`;
@@ -2586,7 +2591,7 @@
       document.getElementById('liveFormulaReadout').textContent =
         `Orders = ${m.organicOrders.toFixed(0)} org + (${formatCAD(m.adSpend)} ÷ ${formatCAD(m.cpc)} × ${(m.effectiveConvRate * 100).toFixed(2)}% eff. CVR) = ${m.totalOrders.toFixed(1)} | ` +
         `Gross/Order = ${formatCAD(m.retailPrice)} + ${formatCAD(m.shippingCharged)} = ${formatCAD(m.orderGrossProceeds)} | ` +
-        `FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmFulfillmentAndGateway)} • FBA Unit (${formatCAD(m.fbaFulfillmentPerUnit)}/u) + Storage (${formatCAD(m.activeMonthlyWarehouseStorage)}/mo) | ` +
+        `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnit + m.warehouseStoragePerOrder)}/order • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
         `UPC (${u.upcCount} items) = ${formatCAD(u.upcMonthlyCost)}/mo + ${formatCAD(u.upcLabelCostPerUnit)}/u label | Contrib/Order = ${formatCAD(m.blendedContributionPerOrder)}`;
 
       // Featured Offer & FBM Health Monitor
