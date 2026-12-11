@@ -132,6 +132,28 @@
       background: #eef2ff;
       color: #4338ca;
     }
+
+    /* v1.10.1 Per-field reset: tiny amber ↺, only visible when a value differs from default */
+    .field-reset {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      line-height: 1;
+      font-size: 12px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 9999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .field-reset:hover,
+    .field-reset:active {
+      background: #fef3c7;
+      color: #92400e;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#f6f5f1] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -157,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.0 • Constants verified 2026-12-11
+            v1.10.1 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -347,6 +369,14 @@
           >
             Reset Defaults
           </button>
+          <button
+            type="button"
+            id="btnChangedFields"
+            onclick="toggleChangedPanel()"
+            class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer tabular-nums"
+          >
+            ↺ <span id="changedCount">0</span> changed
+          </button>
         </div>
       </div>
 
@@ -355,6 +385,17 @@
       </p>
 
       <div id="presetRationaleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]"></div>
+
+      <div id="changedPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-amber-900">Changed from default</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="resetAllChangedFields()" class="px-2 py-1 rounded-lg font-semibold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer">Restore all</button>
+            <button type="button" onclick="toggleChangedPanel()" class="px-2 py-1 rounded-lg font-semibold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 cursor-pointer">Close</button>
+          </div>
+        </div>
+        <div id="changedPanelRows" class="space-y-1"></div>
+      </div>
 
       <p class="text-[11px] text-slate-600 leading-relaxed">
         <strong>KPI = Key Performance Indicator</strong> — a single headline number that tells you at a glance whether the business is healthy, so you can track it month over month instead of digging through every input. The four cards below (Monthly Revenue, Total Monthly Cost, Net Profit &amp; Net Margin, and ROAS/TACOS/CPA) are this model's KPIs. Every acronym in this document is tappable — it jumps down to its glossary entry in §6.
@@ -442,7 +483,7 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $15.00</span>
-            Landed wholesale manufacturing &amp; freight cost per building block set in CAD.
+            Landed cost — all-in: manufacturing + freight to your door, before any fees or ads — per building block set in CAD.
           </p>
         </div>
 
@@ -1455,6 +1496,14 @@
           <p class="text-slate-700 leading-relaxed"><strong>Key Performance Indicator</strong> — one headline number that summarizes business health at a glance, so you track a handful of metrics instead of every input. This model's KPIs: Monthly Revenue, Total Monthly Cost, Net Profit &amp; Net Margin, and ROAS / TACOS / CPA (Section 1).</p>
         </a>
 
+        <a id="gl-landed" href="#sec-buybox" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">Landed (Price / Cost)</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">The all-in figure once everything it takes to get the unit into the buyer's hands is counted. Landed <em>cost</em> = manufacturing + freight + duties ($15.00 here). Landed <em>price</em> = item + shipping — what the buyer actually pays ($82.34 here). Amazon's Featured Offer runs a <strong>landed-price check</strong>: your item + shipping vs. competitors; lose it and the offer gets suppressed.</p>
+        </a>
+
         <a id="gl-shipping" href="#var-fbm-split" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">FBM vs. FBA (Shipping Only)</span>
@@ -2292,7 +2341,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.0';
+    const CURRENT_VERSION = '1.10.1';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2352,6 +2401,157 @@
       const billKg = Math.max(wKg, dimKg);
       const driver = billKg === 0 ? 'enter a package' : (dimKg > wKg ? 'dimensional weight rules — the box is what costs you' : 'actual weight rules');
       el.innerHTML = `Actual ${wKg.toFixed(2)} kg • Dimensional ${dimKg.toFixed(2)} kg → <strong>charged as ≈ ${billKg.toFixed(2)} kg</strong> (${driver}). Match the base fulfillment fee above to Seller Central's rate for the resulting tier and season.`;
+    }
+
+    // v1.10.1: per-field reset — tiny amber ↺ appears on a field only when it differs from
+    // its default; a summary chip lists every changed field with one-tap restore.
+    const RESETTABLE_FIELDS = [
+      { key: 'unitCogs', id: 'inputUnitCogs', label: 'Unit COGS ($)' },
+      { key: 'markupPct', id: 'inputPricingMetric', label: 'Markup / Margin %' },
+      { key: 'unbrandedPriceErosionPct', id: 'sliderErosion', label: 'Unbranded Price Erosion (%)' },
+      { key: 'shippingCharged', id: 'inputShippingCharged', label: 'Shipping Charged ($)' },
+      { key: 'referralAdjPct', id: 'inputReferralUplift', label: 'Referral Recovery Adj (%)' },
+      { key: 'courierCost', id: 'inputCourierCost', label: 'FlagShip Courier / Order ($)' },
+      { key: 'packagingCost', id: 'inputPackagingCost', label: 'Mailer Box & Padding ($)' },
+      { key: 'fbaFulfillmentPerUnit', id: 'inputFbaFulfillmentPerUnit', label: 'FBA Fulfillment Fee / Unit ($)' },
+      { key: 'fbaFuelSurchargePct', id: 'inputFbaFuelSurcharge', label: 'FBA Fuel Surcharge (%)' },
+      { key: 'fbaSeasonMode', id: 'inputFbaSeason', label: 'FBA Rate Season' },
+      { key: 'fbaPeakUpliftPct', id: 'inputFbaPeakUplift', label: 'Peak Uplift (%)' },
+      { key: 'fbaLowPriceDiscount', id: 'chkLowPriceFba', label: 'Low-Price FBA Discount' },
+      { key: 'fbaDangerousGoods', id: 'chkDangerousGoods', label: 'Dangerous Goods (+$0.11/u)' },
+      { key: 'monthlyWarehouseStorage', id: 'inputMonthlyWarehouseStorage', label: 'Warehouse Storage ($/mo)' },
+      { key: 'scaleStorageWithFbaShare', id: 'chkScaleStorage', label: 'Scale Storage with FBA Share' },
+      { key: 'amazonSharePct', id: 'sliderAmazonShare', label: 'FBA Share (%)' },
+      { key: 'gatewayPct', id: 'inputGatewayPct', label: 'WooGateway (%)' },
+      { key: 'gatewayFixed', id: 'inputGatewayFixed', label: 'WooGateway Fixed ($)' },
+      { key: 'monthlyAdSpend', id: 'inputAdSpend', label: 'Monthly Ad Spend ($)' },
+      { key: 'cpc', id: 'inputCpc', label: 'CPC ($)' },
+      { key: 'convRatePct', id: 'inputConvRate', label: 'Ad CVR (%)' },
+      { key: 'organicOrders', id: 'inputOrganicOrders', label: 'Organic Orders / mo' },
+      { key: 'upcLabelCostPerUnit', id: 'inputUpcLabelPerUnit', label: 'UPC Label Cost / Unit' },
+      { key: 'estWeightG', id: 'inputEstWeightG', label: 'Est. Package Weight (g)' },
+      { key: 'estL', id: 'inputEstL', label: 'Est. Length (cm)' },
+      { key: 'estW', id: 'inputEstW', label: 'Est. Width (cm)' },
+      { key: 'estH', id: 'inputEstH', label: 'Est. Height (cm)' }
+    ];
+
+    function isFieldDirty(key) {
+      const def = DEFAULT_STATE[key];
+      const cur = state[key];
+      if (typeof def === 'number' && typeof cur === 'number') return Math.abs(cur - def) > 1e-9;
+      return cur !== def;
+    }
+
+    function injectResetButtons() {
+      RESETTABLE_FIELDS.forEach((f) => {
+        if (document.querySelector(`[data-reset-key="${f.key}"]`)) return;
+        const input = document.getElementById(f.id);
+        if (!input) return;
+        const card = input.closest('div.rounded-xl') || input.parentElement;
+        if (!card) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.resetKey = f.key;
+        btn.title = `Reset ${f.label} to default`;
+        btn.setAttribute('aria-label', `Reset ${f.label} to default`);
+        btn.className = 'field-reset hidden';
+        btn.textContent = '↺';
+        btn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          resetFieldToDefault(f.key);
+        };
+        if (input.type === 'checkbox') {
+          input.parentElement.appendChild(btn);
+          return;
+        }
+        const header = (input.parentElement === card) ? card.querySelector(':scope > div.flex') : null;
+        const disp = header && header.lastElementChild;
+        if (header && disp && disp.tagName === 'SPAN') {
+          header.style.justifyContent = 'flex-start';
+          disp.style.marginLeft = 'auto';
+          header.insertBefore(btn, disp);
+        } else {
+          input.insertAdjacentElement('afterend', btn);
+        }
+      });
+    }
+
+    function resetFieldToDefault(key) {
+      if (!(key in DEFAULT_STATE)) return;
+      const def = DEFAULT_STATE[key];
+      state[key] = (def && typeof def === 'object') ? JSON.parse(JSON.stringify(def)) : def;
+      const f = RESETTABLE_FIELDS.find((x) => x.key === key);
+      if (f) {
+        const input = document.getElementById(f.id);
+        if (input) {
+          if (input.type === 'checkbox') input.checked = Boolean(state[key]);
+          else input.value = String(state[key]);
+        }
+      }
+      if (key === 'referralAdjPct') referralSnapDismissed = false;
+      markCustomPreset();
+      renderAll();
+    }
+
+    function resetAllChangedFields() {
+      RESETTABLE_FIELDS.forEach((f) => {
+        if (isFieldDirty(f.key)) {
+          const def = DEFAULT_STATE[f.key];
+          state[f.key] = (def && typeof def === 'object') ? JSON.parse(JSON.stringify(def)) : def;
+        }
+      });
+      referralSnapDismissed = false;
+      markCustomPreset();
+      renderAll();
+    }
+
+    function formatFieldValue(v) {
+      if (typeof v === 'boolean') return v ? 'On' : 'Off';
+      if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(2);
+      return String(v);
+    }
+
+    function renderChangedPanel() {
+      const rows = document.getElementById('changedPanelRows');
+      if (!rows) return;
+      rows.innerHTML = RESETTABLE_FIELDS.filter((f) => isFieldDirty(f.key)).map((f) => (
+        `<div class="flex items-center justify-between gap-2 rounded-lg bg-white border border-amber-200 px-2 py-1">` +
+        `<span class="text-slate-700">${f.label}: <strong class="tabular-nums">${formatFieldValue(state[f.key])}</strong> <span class="text-slate-400">(default ${formatFieldValue(DEFAULT_STATE[f.key])})</span></span>` +
+        `<button type="button" onclick="resetFieldToDefault('${f.key}')" class="px-2 py-0.5 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 cursor-pointer">↺ Reset</button></div>`
+      )).join('');
+    }
+
+    function toggleChangedPanel() {
+      const panel = document.getElementById('changedPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderChangedPanel();
+    }
+
+    function renderFieldResetButtons() {
+      injectResetButtons();
+      let dirtyCount = 0;
+      RESETTABLE_FIELDS.forEach((f) => {
+        const dirty = isFieldDirty(f.key);
+        if (dirty) dirtyCount++;
+        const btn = document.querySelector(`[data-reset-key="${f.key}"]`);
+        if (btn) btn.classList.toggle('hidden', !dirty);
+      });
+      const chip = document.getElementById('btnChangedFields');
+      if (chip) {
+        if (dirtyCount > 0) {
+          chip.classList.remove('hidden');
+          const count = document.getElementById('changedCount');
+          if (count) count.textContent = String(dirtyCount);
+          const panel = document.getElementById('changedPanel');
+          if (panel && !panel.classList.contains('hidden')) renderChangedPanel();
+        } else {
+          chip.classList.add('hidden');
+          const panel = document.getElementById('changedPanel');
+          if (panel) panel.classList.add('hidden');
+        }
+      }
     }
 
     function showFbaShareNotice() {
@@ -2926,6 +3126,11 @@
         seasonBadge.className = badgeBase + 'bg-sky-50 text-sky-800 border-sky-200';
       }
       renderPackageEstimate();
+      document.getElementById('inputEstWeightG').value = String(state.estWeightG);
+      document.getElementById('inputEstL').value = String(state.estL);
+      document.getElementById('inputEstW').value = String(state.estW);
+      document.getElementById('inputEstH').value = String(state.estH);
+      renderFieldResetButtons();
 
       const snapNotice = document.getElementById('referralSnapNotice');
       const snapUnder = m.referralAdjPct < m.referralBreakEvenPct - 0.0005;
@@ -3245,6 +3450,8 @@
       PPC: { id: 'gl-ads', full: 'Pay-Per-Click advertising' },
       ODR: { id: 'gl-health', full: 'Order Defect Rate' },
       VTR: { id: 'gl-health', full: 'Valid Tracking Rate' },
+      Landed: { id: 'gl-landed', full: 'Landed price/cost — the all-in figure: item + shipping (price) or manufacturing + freight + duties (cost)' },
+      landed: { id: 'gl-landed', full: 'Landed price/cost — the all-in figure: item + shipping (price) or manufacturing + freight + duties (cost)' },
       LSR: { id: 'gl-health', full: 'Late Shipment Rate' },
       ASIN: { id: 'gl-health', full: 'Amazon Standard Identification Number' },
       PIPEDA: { id: 'gl-compliance', full: 'Personal Information Protection and Electronic Documents Act' },
@@ -3281,6 +3488,22 @@
       return nodes;
     }
 
+    var toastEl = null;
+    function showToast(text) {
+      try {
+        if (!toastEl) {
+          toastEl = document.createElement('div');
+          toastEl.id = 'acrToast';
+          toastEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1e1b4b;color:#e0e7ff;padding:8px 14px;border-radius:9999px;font-size:12px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;';
+          document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = text;
+        toastEl.style.opacity = '1';
+        clearTimeout(showToast.__t);
+        showToast.__t = setTimeout(function () { if (toastEl) toastEl.style.opacity = '0'; }, 2600);
+      } catch (e) { /* toast is best-effort only */ }
+    }
+
     function linkAll() {
       if (window.__acrLinked) return;
       window.__acrLinked = true;
@@ -3299,6 +3522,7 @@
             var a = document.createElement('a');
             a.href = '#' + entry.id;
             a.className = 'acr-link';
+            a.dataset.full = entry.full;
             a.title = entry.full + ' — tap for glossary';
             a.textContent = m[0];
             frag.appendChild(a);
@@ -3315,6 +3539,8 @@
       var t = e.target;
       var link = t && t.closest ? t.closest('a.acr-link') : null;
       if (!link) return;
+      var full = link.getAttribute('data-full');
+      if (full) showToast(full);
       var id = (link.getAttribute('href') || '').slice(1);
       var target = id && document.getElementById(id);
       if (!target) return;
