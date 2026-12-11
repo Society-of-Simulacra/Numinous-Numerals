@@ -215,7 +215,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.26 • Constants verified 2026-12-11
+            v1.10.27 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -396,18 +396,18 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Monthly Cost</div>
-          <div id="kpiTotalCost" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,132.47</div>
+          <div id="kpiTotalCost" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,469.70</div>
           <div id="kpiCostSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">Fixed + Variable + $50.00 Ads</div>
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Ad ROAS / TACOS &amp; CPA</div>
-          <div id="kpiRoas" class="text-lg sm:text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5">3.65x</div>
-          <div id="kpiTacosSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">2.6% TACOS • $19.17 CPA</div>
+          <div id="kpiRoas" class="text-lg sm:text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5">4.30x</div>
+          <div id="kpiTacosSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">2.2% TACOS • $19.17 CPA</div>
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Monthly Revenue</div>
-          <div id="kpiRevenue" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,932.33</div>
-          <div id="kpiOrdersSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">27.6 orders @ $69.99</div>
+          <div id="kpiRevenue" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$2,273.33</div>
+          <div id="kpiOrdersSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">27.6 orders @ $82.34</div>
           <button
             type="button"
             onclick="applyOptimizationPreset('max_revenue')"
@@ -418,8 +418,8 @@
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Est. Monthly Net Profit</div>
-          <div id="kpiNetProfit" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$799.86</div>
-          <div id="kpiNetMarginSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">41.4% net margin</div>
+          <div id="kpiNetProfit" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$803.63</div>
+          <div id="kpiNetMarginSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">35.3% net margin</div>
           <button
             type="button"
             onclick="applyOptimizationPreset('max_margin')"
@@ -1860,7 +1860,7 @@
      * - UPC / GTIN: GS1 Registry mode with 385 items (Advanced tier = $945.00/yr = $78.75/mo)
      * - Unit COGS: $15.00 CAD, Markup: 300% ($60.00 item price; 75.0% gross margin)
      * - Shipping charged: $9.99 CAD ($69.99 gross order value); FlagShip courier: $11.50; Mailer box: $1.35
-     * - Separate FBA per-unit fulfillment: $4.75/unit base (non-peak; holiday peak Oct 15–Jan 14 ≈ +6%) + 3.5% fuel surcharge → $5.21 effective; monthly warehouse storage: $28.00/mo (active when FBA % > 0)
+     * - Separate FBA per-unit fulfillment: $4.75/unit base (non-peak; holiday peak Oct 15–Jan 14 ≈ +6%) + 3.5% fuel surcharge → $5.21 effective; monthly warehouse storage: $28.00/mo (inactive when FBA % = 0)
      * - Monthly Ad Spend: $50.00 CAD, CPC: $1.15, Ad CVR: 6.0%, Organic Orders: 25/mo
      */
     // Exact break-even price increase that self-funds Amazon's 15% referral fee on the whole
@@ -1921,7 +1921,7 @@
         { id: 'sync_plugin', name: 'Amazon Sync Plugin (SP-API)', amount: 15.00, enabled: true, why: 'WordPress-to-Amazon catalog, inventory buffer, and FBM tracking sync plugin.' },
         { id: 'seller_pro', name: 'Amazon Professional Seller', amount: 29.99, enabled: true, why: 'Required for Featured Offer eligibility, Sponsored Ads, and FBM shipping templates.' },
         { id: 'email_tool', name: 'Email Marketing Tool', amount: 15.00, enabled: true, why: 'Supports CASL-compliant list building and repeat customer retention.' },
-        { id: 'bookkeeping', name: 'Bookkeeping Software', amount: 15.00, enabled: true, why: 'Tracks storefront & marketplace payouts, FlagShip shipping, GST ITCs, and partner splits.' },
+        { id: 'bookkeeping', name: 'Bookkeeping Software', amount: 15.00, enabled: false, why: 'Tracks storefront & marketplace payouts, FlagShip shipping, GST ITCs, and partner splits.' },
         { id: 'backups_cdn', name: 'Backups, CDN & Misc', amount: 5.00, enabled: true, why: 'Covers 3-2-1 off-site backup storage and CDN/misc site overhead.' },
         { id: 'liability_ins', name: 'Commercial Liability Ins.', amount: 45.00, enabled: true, why: 'Covers product and parcel shipping liability on building block sets.' },
         { id: 'tm_amort', name: 'CIPO Trademark Amortization', amount: 39.85, enabled: true, why: '$478.15 CAD CIPO trademark filing (2025 fee) amortized over 12 months.' },
@@ -2589,7 +2589,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.26';
+    const CURRENT_VERSION = '1.10.27';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3118,6 +3118,7 @@
                 type="checkbox"
                 ${item.enabled ? 'checked' : ''}
                 onchange="toggleFixedItem('${item.id}', this.checked)"
+                aria-label="Enable ${escapeHtml(item.name)}"
                 class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
               />
               <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(item.name)}</span>
@@ -3159,6 +3160,7 @@
               type="checkbox"
               ${done ? 'checked' : ''}
               onchange="toggleRecommendedAction('${act.id}', this.checked)"
+              aria-label="Mark done: ${escapeHtml(act.title)}"
               class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 cursor-pointer shrink-0"
             />
             <div class="text-xs leading-snug">
