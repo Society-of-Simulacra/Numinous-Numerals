@@ -198,7 +198,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.15 • Constants verified 2026-12-11
+            v1.10.16 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -2035,9 +2035,10 @@
       if (el) el.classList.add('hidden');
     }
 
-    // v1.10.14: clicking a "Why X" chip shows a temporary "Default" bubble when the value
-    // it explains is still at its local default; a changed value shows no bubble. Lookup
-    // order: an explicit data-why-field attribute on the chip, else the text map below.
+    // v1.10.16: clicking a "Why X" chip shows a temporary "Default" bubble whenever the chip
+    // explains a setting that has a default value on this page — whether or not that value is
+    // currently set to it. Chips that are just conceptual explanations (no mapped field) show
+    // no bubble. Lookup order: an explicit data-why-field attribute, else the text map below.
     let whyBubbleTimer = null;
     const WHY_CHIP_FIELD_BY_TEXT = {
       'Why $15.00': 'unitCogs',
@@ -2079,7 +2080,7 @@
       if (!chip) return;
       try {
         const key = chip.getAttribute('data-why-field') || WHY_CHIP_FIELD_BY_TEXT[(chip.textContent || '').trim()];
-        if (!key || typeof isFieldDirty !== 'function' || isFieldDirty(key)) return;
+        if (!key) return;
         showWhyBubble('Default', chip);
       } catch (err) { /* bubble is best-effort only */ }
     }, true);
@@ -2541,7 +2542,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.15';
+    const CURRENT_VERSION = '1.10.16';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
