@@ -141,6 +141,9 @@
           <span id="headerPresetBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-300 tabular-nums">
             Preset: Baseline ($50 Ads)
           </span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
+            v1.01 • Constants verified 2026-12-11
+          </span>
         </div>
         <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight mt-1 leading-snug">
           BBT Interactive Projections for Amazon
@@ -866,7 +869,7 @@
             </p>
           </div>
           <span id="dispFixedTotalBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums">
-            Fixed Total: $248.24/mo
+            Fixed Total: $250.59/mo
           </span>
         </div>
 
@@ -1173,7 +1176,7 @@
           <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5">
             <div class="font-bold text-slate-900">Brand Registry, Referral Bonus &amp; Ad Formats</div>
             <p class="text-slate-600 mt-1 leading-relaxed">
-              Without a pending or registered CIPO trademark (~$450 CAD filing), you cannot enroll in <strong>Amazon Brand Registry</strong>—giving up A+ Content, Brand Stores, Sponsored Brands, and Brand Referral Bonus credits.
+              Without a pending or registered CIPO trademark ($478.15 CAD filing, effective January 1, 2025), you cannot enroll in <strong>Amazon Brand Registry</strong>—giving up A+ Content, Brand Stores, Sponsored Brands, and Brand Referral Bonus credits.
             </p>
           </div>
 
@@ -1334,6 +1337,27 @@
           <p class="text-slate-700 leading-relaxed">Visualizes ad spend scaling from $0 to $2,500+ and per-order net contribution across FBM vs. FBA.</p>
         </a>
       </div>
+    </section>
+
+    <!-- 7B. DATA PROVENANCE (v1.01): sourced constants with verification dates -->
+    <section id="sec-provenance" aria-label="Data Provenance" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-3">
+      <details>
+        <summary class="cursor-pointer select-none">
+          <h2 class="inline text-sm sm:text-base font-bold text-slate-900">7B. Data Provenance — Sourced Constants &amp; Verification Dates (tap to expand all sources)</h2>
+        </summary>
+        <p class="text-[11px] text-slate-600 mt-2">
+          Every load-bearing constant below was checked against its current official source on <strong>2026-12-11</strong> (v1.01). Re-verify at the linked source before relying on any figure for filings or contracts. Items marked <em>pending</em> could not be confirmed from a public page and need a checkout-level check.
+        </p>
+        <ul class="text-xs text-slate-700 space-y-1.5 mt-2 list-disc pl-5">
+          <li><strong>Amazon.ca referral fee — 15%</strong> of item price + shipping (most categories incl. Toys &amp; Games). Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</li>
+          <li><strong>FBM health targets — ODR &lt; 1%, VTR &gt; 95%, LSR &lt; 4%, pre-fulfillment cancel &lt; 2.5%</strong>. Source: Amazon Seller Central seller-performance requirements. Verified 2026-12-11.</li>
+          <li><strong>CIPO trademark filing — $478.15 CAD</strong> (online application, first class of goods/services; effective January 1, 2025; corrected from ~$450 in v1.01). Source: <a class="text-indigo-700 underline" href="https://ised-isde.canada.ca/site/cipo/intellectual-property-trademarks/fees-trademarks" target="_blank" rel="noopener">ISED CIPO fee list</a>. Verified 2026-12-11.</li>
+          <li><strong>GS1 Canada — Individual tier $26.25/yr (1 barcode)</strong>; tier structure Individual / Basic / Limited / Advanced confirmed on source. Source: <a class="text-indigo-700 underline" href="https://gs1ca.org/company-prefix/" target="_blank" rel="noopener">gs1ca.org/company-prefix</a>. Verified 2026-12-11; dollar figures for the 10 / 100 / 1,000-UPC tiers: <em>pending</em> checkout verification. Note: GS1 Canada issues individual GTIN licences at ≤40 products and a Company Prefix above that.</li>
+          <li><strong>Card gateway — 2.9% + $0.30 CAD</strong> per domestic online card transaction (Stripe Canada published rate; WooPayments identical). Source: <a class="text-indigo-700 underline" href="https://stripe.com/ca/pricing" target="_blank" rel="noopener">stripe.com/ca/pricing</a>. Verified 2026-12-11.</li>
+          <li><strong>Ad assumptions — CPC $1.15, CVR 6.0% (baseline)</strong>. Benchmarked 2026-12-11 against market data: average Amazon CPC ≈ $1.22 (Ad Badger app data, Jan–Aug 2026); Canada CPC ≈ $1.22 with the highest marketplace ad CVR (~21.5%, Headline 2025 benchmarks, $29.6M managed spend) — this document's 6.0% CVR is deliberately conservative for long-tail toy keywords.</li>
+          <li><strong>Brand Referral Bonus — ~10% average</strong> of sale price on Amazon Attribution-tagged external sales (category rates vary ~6.5–11.2%; requires Brand Registry + Attribution, 14-day window). Source: <a class="text-indigo-700 underline" href="https://sell.amazon.com/blog/brand-referral-bonus" target="_blank" rel="noopener">sell.amazon.com/blog/brand-referral-bonus</a>. Verified 2026-12-11.</li>
+        </ul>
+      </details>
     </section>
 
     <!-- 8. REQUIREMENT & RECOMMENDED ACTIONS CHECKLIST (Safe Try/Catch Storage) -->
@@ -1508,7 +1532,7 @@
         { id: 'bookkeeping', name: 'Bookkeeping Software', amount: 15.00, enabled: true, why: 'Tracks storefront & marketplace payouts, FlagShip shipping, GST ITCs, and partner splits.' },
         { id: 'backups_cdn', name: 'Backups, CDN & Misc', amount: 5.00, enabled: true, why: 'Covers 3-2-1 off-site backup storage and CDN/misc site overhead.' },
         { id: 'liability_ins', name: 'Commercial Liability Ins.', amount: 45.00, enabled: true, why: 'Covers product and parcel shipping liability on building block sets.' },
-        { id: 'tm_amort', name: 'CIPO Trademark Amortization', amount: 37.50, enabled: true, why: '~$450 CAD CIPO trademark filing amortized over 12 months.' },
+        { id: 'tm_amort', name: 'CIPO Trademark Amortization', amount: 39.85, enabled: true, why: '$478.15 CAD CIPO trademark filing (2025 fee) amortized over 12 months.' },
         { id: 'cs_share', name: 'Shared Customer Service Share', amount: 0.00, enabled: false, why: 'Off at $0 baseline; toggle on to allocate shared $25/hr CS support hours.' }
       ],
       completedActions: safeReadCompletedActions()
@@ -1532,7 +1556,7 @@
       { id: 'act_fbm_metrics', title: 'Maintain FBM Buy Box guardrails (ODR < 1%, VTR > 95%, LSR < 4%)', detail: 'Upload valid carrier tracking on every FlagShip dispatch within your handling window.' },
       { id: 'act_landed_price', title: 'Verify landed price ($60.00 + $9.99) avoids reference-price suppression', detail: 'Ensure total item + shipping stays competitive so Sponsored Products and Featured Offer stay active.' },
       { id: 'act_ads_test', title: 'Run $50/mo starter Sponsored Products test on exact/phrase keywords', detail: 'Measure real CPC (~$1.15) and CVR (~6.0%) before scaling toward $250–$2,500/mo.' },
-      { id: 'act_trademark', title: 'File CIPO trademark (~$450 CAD) for Amazon Brand Registry', detail: 'Protect brand equity, unlock Brand Referral Bonus credits, and deter Buy Box hijackers.' },
+      { id: 'act_trademark', title: 'File CIPO trademark ($478.15 CAD) for Amazon Brand Registry', detail: 'Protect brand equity, unlock Brand Referral Bonus credits, and deter Buy Box hijackers.' },
       { id: 'act_partnership', title: 'Sign written partnership agreement on IP, profit splits & draws', detail: 'Document SKU ownership, FBM packing workload split, capital contributions, and exit buyout terms.' },
       { id: 'act_compliance', title: 'Confirm GST/HST registration, ITC tracking, PIPEDA & CASL compliance', detail: 'Track Input Tax Credits on FlagShip shipping, GS1 fees, COGS, and software while staying compliant.' },
       { id: 'act_backups_ins', title: 'Verify commercial liability insurance & 3-2-1 off-site WordPress backups', detail: 'Confirm building-block toy/collectible liability coverage and automated off-site backups + CDN.' }
