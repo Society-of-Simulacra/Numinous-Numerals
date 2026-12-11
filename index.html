@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.3 • Constants verified 2026-12-11
+            v1.10.4 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -372,7 +372,6 @@
           <button
             type="button"
             id="btnChangedFields"
-            onclick="toggleChangedPanel()"
             class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer tabular-nums"
           >
             ↺ <span id="changedCount">0</span> changed
@@ -390,8 +389,8 @@
         <div class="flex items-center justify-between gap-2">
           <span class="font-bold text-amber-900">Changed from default</span>
           <div class="flex gap-1.5">
-            <button type="button" onclick="resetAllChangedFields()" class="px-2 py-1 rounded-lg font-semibold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer">Restore all</button>
-            <button type="button" onclick="toggleChangedPanel()" class="px-2 py-1 rounded-lg font-semibold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 cursor-pointer">Close</button>
+            <button type="button" id="btnRestoreAllChanged" class="px-2 py-1 rounded-lg font-semibold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer">Restore all</button>
+            <button type="button" id="btnCloseChangedPanel" class="px-2 py-1 rounded-lg font-semibold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 cursor-pointer">Close</button>
           </div>
         </div>
         <div id="changedPanelRows" class="space-y-1"></div>
@@ -429,7 +428,10 @@
     <!-- Non-blocking Inline Message Box (Never uses alert()) -->
     <div id="statusBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 flex items-center justify-between gap-2">
       <span id="statusBannerText"></span>
-      <button type="button" onclick="hideStatusBanner()" class="text-xs font-bold underline cursor-pointer shrink-0">Dismiss</button>
+      <div class="flex items-center gap-3 shrink-0">
+        <button type="button" id="btnBannerReset" class="text-xs font-bold underline cursor-pointer shrink-0">Reset to Default</button>
+        <button type="button" onclick="hideStatusBanner()" class="text-xs font-bold underline cursor-pointer shrink-0">Dismiss</button>
+      </div>
     </div>
 
     <!-- 2. INTERACTIVE LIVE VARIABLES, GS1 UPC TIERS & FIXED MONTHLY STACK -->
@@ -2341,7 +2343,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.3';
+    const CURRENT_VERSION = '1.10.4';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2518,7 +2520,7 @@
       rows.innerHTML = RESETTABLE_FIELDS.filter((f) => isFieldDirty(f.key)).map((f) => (
         `<div class="flex items-center justify-between gap-2 rounded-lg bg-white border border-amber-200 px-2 py-1">` +
         `<span class="text-slate-700">${f.label}: <strong class="tabular-nums">${formatFieldValue(state[f.key])}</strong> <span class="text-slate-400">(default ${formatFieldValue(DEFAULT_STATE[f.key])})</span></span>` +
-        `<button type="button" onclick="resetFieldToDefault('${f.key}')" class="px-2 py-0.5 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 cursor-pointer">↺ Reset</button></div>`
+        `<button type="button" data-reset-field="${f.key}" class="px-2 py-0.5 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 cursor-pointer">↺ Reset</button></div>`
       )).join('');
     }
 
@@ -2553,6 +2555,47 @@
         }
       }
     }
+
+    // v1.10.4: delegated capture-phase click handling for the reset panel and the banner
+    // reset — same proven pattern as the acronym links. Scroll-into-view guarantees the
+    // opened panel is actually on-screen on mobile; errors surface in the status banner.
+    document.addEventListener('click', function (e) {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      try {
+        if (t.closest('#btnBannerReset')) {
+          e.preventDefault();
+          resetAllDefaults();
+          return;
+        }
+        if (t.closest('#btnChangedFields')) {
+          e.preventDefault();
+          toggleChangedPanel();
+          const panel = document.getElementById('changedPanel');
+          if (panel && !panel.classList.contains('hidden')) {
+            panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+          return;
+        }
+        if (t.closest('#btnCloseChangedPanel')) {
+          e.preventDefault();
+          toggleChangedPanel();
+          return;
+        }
+        if (t.closest('#btnRestoreAllChanged')) {
+          e.preventDefault();
+          resetAllChangedFields();
+          return;
+        }
+        const rowReset = t.closest('[data-reset-field]');
+        if (rowReset) {
+          e.preventDefault();
+          resetFieldToDefault(rowReset.getAttribute('data-reset-field'));
+        }
+      } catch (err) {
+        showStatusBanner('Panel error: ' + (err && err.message ? err.message : String(err)));
+      }
+    }, true);
 
     function showFbaShareNotice() {
       const el = document.getElementById('fbaShareNotice');
