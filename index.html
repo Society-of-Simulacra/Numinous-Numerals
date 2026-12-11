@@ -198,7 +198,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.14 • Constants verified 2026-12-11
+            v1.10.15 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -342,20 +342,6 @@
           </h2>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onclick="setAdSpendToHalfRevenue()"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
-          >
-            50% Rev
-          </button>
-          <button
-            type="button"
-            onclick="resetAllDefaults()"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer"
-          >
-            Reset Defaults
-          </button>
           <button
             type="button"
             id="btnChangedFields"
@@ -2555,7 +2541,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.14';
+    const CURRENT_VERSION = '1.10.15';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
