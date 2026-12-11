@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.2 • Constants verified 2026-12-11
+            v1.10.3 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -257,7 +257,7 @@
             Directory
           </span>
           <h2 class="text-xs sm:text-sm font-bold text-slate-900">
-            Jump to Topic (Full Mobile Titles)
+            Jump to Topic
           </h2>
         </div>
         <span class="text-[11px] text-slate-500">
@@ -2341,7 +2341,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.2';
+    const CURRENT_VERSION = '1.10.3';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
