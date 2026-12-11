@@ -142,7 +142,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.02 • Constants verified 2026-12-11
+            v1.03 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -809,7 +809,7 @@
               <option value="individual_1">Individual: 1 UPC ($26.25/yr)</option>
               <option value="basic_10">Basic: 10 UPCs ($157.50/yr)</option>
               <option value="limited_100">Limited: 100 UPCs ($525.00/yr)</option>
-              <option value="advanced_1000">Advanced: Up to 1,000 UPCs ($945/yr + $257.25 init)</option>
+              <option value="advanced_1000">Advanced: Up to 100,000 barcodes ($945/yr + $257.25 activation)</option>
             </select>
             <p id="dispGs1TierDetail" class="text-[11px] text-slate-600 mt-1 leading-snug tabular-nums">
               385 items maps to Advanced Prefix ($945.00/yr + $257.25 one-time activation).
@@ -1361,7 +1361,7 @@
           <li><strong>Amazon.ca referral fee — 15%</strong> of item price + shipping (most categories incl. Toys &amp; Games). Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</li>
           <li><strong>FBM health targets — ODR &lt; 1%, VTR &gt; 95%, LSR &lt; 4%, pre-fulfillment cancel &lt; 2.5%</strong>. Source: Amazon Seller Central seller-performance requirements. Verified 2026-12-11.</li>
           <li><strong>CIPO trademark filing — $478.15 CAD</strong> (online application, first class of goods/services; effective January 1, 2025; corrected from ~$450 in v1.01). Source: <a class="text-indigo-700 underline" href="https://ised-isde.canada.ca/site/cipo/intellectual-property-trademarks/fees-trademarks" target="_blank" rel="noopener">ISED CIPO fee list</a>. Verified 2026-12-11.</li>
-          <li><strong>GS1 Canada — Individual tier $26.25/yr (1 barcode)</strong>; tier structure Individual / Basic / Limited / Advanced confirmed on source. Source: <a class="text-indigo-700 underline" href="https://gs1ca.org/company-prefix/" target="_blank" rel="noopener">gs1ca.org/company-prefix</a>. Verified 2026-12-11; dollar figures for the 10 / 100 / 1,000-UPC tiers: <em>pending</em> checkout verification. Note: GS1 Canada issues individual GTIN licences at ≤40 products and a Company Prefix above that.</li>
+          <li><strong>GS1 Canada — 385 items → Advanced subscription, $945.00 CAD/yr + one-time $257.25 activation</strong>. Verified 2026-12-11 directly from the GS1 Canada subscription checkout (<a class="text-indigo-700 underline" href="https://gs1ca.org/apps/gs1canada_annualsubscription/?culture=en-ca" target="_blank" rel="noopener">gs1ca.org</a>; screenshots on file), which recommends exactly this tier for 385 barcodes at the $100,001–$250,000 revenue band. Also verified from checkout: Limited (100 barcodes) $525.00/yr; Corporate $1,575.00/yr + $257.25 activation; GTIN 10-pack $105.00 (up to three per Basic subscription). Pricing varies by annual gross revenue band. Individual ($26.25/yr) and Basic ($157.50/yr) figures per GS1 Canada's small-business guide — <em>verify at checkout</em>.</li>
           <li><strong>Card gateway — 2.9% + $0.30 CAD</strong> per domestic online card transaction (Stripe Canada published rate; WooPayments identical). Source: <a class="text-indigo-700 underline" href="https://stripe.com/ca/pricing" target="_blank" rel="noopener">stripe.com/ca/pricing</a>. Verified 2026-12-11.</li>
           <li><strong>Ad assumptions — CPC $1.15, CVR 6.0% (baseline)</strong>. Benchmarked 2026-12-11 against market data: average Amazon CPC ≈ $1.22 (Ad Badger app data, Jan–Aug 2026); Canada CPC ≈ $1.22 with the highest marketplace ad CVR (~21.5%, Headline 2025 benchmarks, $29.6M managed spend) — this document's 6.0% CVR is deliberately conservative for long-tail toy keywords.</li>
           <li><strong>Brand Referral Bonus — ~10% average</strong> of sale price on Amazon Attribution-tagged external sales (category rates vary ~6.5–11.2%; requires Brand Registry + Attribution, 14-day window). Source: <a class="text-indigo-700 underline" href="https://sell.amazon.com/blog/brand-referral-bonus" target="_blank" rel="noopener">sell.amazon.com/blog/brand-referral-bonus</a>. Verified 2026-12-11.</li>
@@ -1439,11 +1439,15 @@
     }
 
     /**
-     * GS1 Canada reference tiers (CAD):
-     * - 1 barcode (Individual): $26.25/yr
-     * - 10 barcodes (Basic): $157.50/yr
-     * - 100 barcodes (Limited): $525.00/yr
-     * - >100 up to 1,000 barcodes (Advanced prefix): $945.00/yr + $257.25 one-time activation fee
+     * GS1 Canada reference tiers (CAD, small-business revenue bands; verified from the
+     * GS1 Canada subscription checkout on 2026-12-11):
+     * - 1 barcode (Individual): $26.25/yr (per GS1 small-business guide; verify at checkout)
+     * - 10 barcodes (Basic): $157.50/yr (per GS1 small-business guide; verify at checkout)
+     *   - GTIN 10-pack add-on: $105.00; up to three 10-packs can be added to a Basic subscription
+     * - 100 barcodes (Limited): $525.00/yr (verified from checkout)
+     * - >100 barcodes (Advanced prefix, capacity up to 100,000): $945.00/yr + $257.25 one-time
+     *   activation fee (verified from checkout; GS1 recommends Advanced for 385 items)
+     * - Corporate: $1,575.00/yr + $257.25 activation (verified from checkout; not modeled)
      */
     const GS1_TIERS = {
       individual_1: {
@@ -1469,10 +1473,10 @@
       },
       advanced_1000: {
         key: 'advanced_1000',
-        label: 'Advanced (>100–1,000 UPCs)',
+        label: 'Advanced (>100 UPCs, up to 100,000 barcodes)',
         annualFee: 945.00,
         activationFee: 257.25,
-        capacity: 1000
+        capacity: 100000
       }
     };
 
