@@ -222,13 +222,13 @@
             100% FBM (You Ship) / 0% FBA
           </span>
           <span id="headerUpcBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200 tabular-nums">
-            GS1: 385 Items ($78.75/mo)
+            GS1: 377 Items ($78.75/mo)
           </span>
           <span id="headerPresetBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-300 tabular-nums">
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.31 • Constants verified 2026-12-11
+            v1.10.32 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -311,7 +311,7 @@
         </li>
         <li>
           <a href="#var-upc" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
-            <span>2B. GS1 Canada UPC Tiers (385 Items)</span>
+            <span>2B. GS1 Canada UPC Tiers (377 Items)</span>
             <span class="text-indigo-600 shrink-0 font-bold">↓</span>
           </a>
         </li>
@@ -368,7 +368,7 @@
             Baseline ($50 Ads)
           </span>
           <h2 id="presetBannerTitle" class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-            Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 385 GS1 Items)
+            Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 377 GS1 Items)
           </h2>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
@@ -383,7 +383,7 @@
       </div>
 
       <p id="presetBannerDescription" class="text-xs text-slate-700 leading-relaxed">
-        Starts with $15.00 COGS at 300% markup ($60.00 item price + $9.99 shipping), $50.00/mo ad spend, 100% FBM (you pack &amp; ship via FlagShip) / 0% FBA (Amazon ships), GS1 Canada registry for 385 items ($945.00/yr = $78.75/mo), trademarked brand mode, and healthy FBM Featured Offer metrics.
+        Starts with $15.00 COGS at 300% markup ($60.00 item price + $9.99 shipping), $50.00/mo ad spend, 100% FBM (you pack &amp; ship via FlagShip) / 0% FBA (Amazon ships), GS1 Canada registry for 377 published items ($945.00/yr = $78.75/mo), trademarked brand mode, and healthy FBM Featured Offer metrics.
       </p>
 
       <div id="presetRationaleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]"></div>
@@ -409,7 +409,7 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Monthly Cost</div>
-          <div id="kpiTotalCost" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,469.70</div>
+          <div id="kpiTotalCost" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,467.43</div>
           <div id="kpiCostSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">Fixed + Variable + $50.00 Ads</div>
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
@@ -431,8 +431,8 @@
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Est. Monthly Net Profit</div>
-          <div id="kpiNetProfit" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$803.63</div>
-          <div id="kpiNetMarginSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">35.3% net margin</div>
+          <div id="kpiNetProfit" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$805.90</div>
+          <div id="kpiNetMarginSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">35.5% net margin</div>
           <button
             type="button"
             onclick="applyOptimizationPreset('max_margin')"
@@ -1054,8 +1054,8 @@
         <!-- WooCommerce Payment Gateway Fee -->
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-semibold text-slate-800">WooCommerce Gateway Fee</span>
-            <span id="dispGatewayFee" class="text-xs font-bold text-slate-900 tabular-nums">$2.33 / order</span>
+            <span class="text-xs font-semibold text-slate-800">Square Gateway Fee (WooCommerce)</span>
+            <span id="dispGatewayFee" class="text-xs font-bold text-slate-900 tabular-nums">$2.61 / order</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -1066,7 +1066,7 @@
                 min="0"
                 max="20"
                 step="0.1"
-                value="2.9"
+                value="2.8"
                 onchange="handleNumberInput('gatewayPct', this.value, 0, 20)"
                 class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
@@ -1086,26 +1086,26 @@
             </div>
           </div>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-            <span class="why-chip">2.9% + $0.30</span>
-            Standard Canadian Stripe / WooPayments processing fee applied on FBM storefront orders.
+            <span class="why-chip">2.8% + $0.30</span>
+            Square Canada's published online (e-commerce) processing fee, applied on FBM storefront orders through WooCommerce. Cards issued outside Canada add 1.5%.
           </p>
         </div>
       </div>
 
-      <!-- 2B. GS1 CANADA UPC / GTIN BARCODE MODELING (DEFAULT: 385 ITEMS IN GS1 REGISTRY MODE) -->
+      <!-- 2B. GS1 CANADA UPC / GTIN BARCODE MODELING (DEFAULT: 377 ITEMS IN GS1 REGISTRY MODE) -->
       <div id="var-upc" class="rounded-xl border border-indigo-200 bg-indigo-50/45 p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 pb-2.5 border-b border-indigo-100">
           <div>
             <div class="flex flex-wrap items-center gap-1.5">
               <h3 class="text-xs sm:text-sm font-bold text-slate-900">
-                2B. UPC / GTIN Barcode Options &amp; GS1 Canada Price Tiers (Default: 385 Items)
+                2B. UPC / GTIN Barcode Options &amp; GS1 Canada Price Tiers (Default: 377 Items)
               </h3>
               <span id="dispUpcMonthlyBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white tabular-nums">
                 $78.75/mo ($945.00/yr)
               </span>
             </div>
             <p class="text-[11px] text-slate-600 mt-0.5">
-              Defaults to <strong>GS1 Registry</strong> for <strong>385 items</strong> using GS1 Canada tiers, with instant switching to <strong>GTIN Exemption ($0)</strong>, <strong>Custom Annual Cost</strong>, and optional <strong>Per-Unit UPC Sticker/Label Cost</strong>.
+              Defaults to <strong>GS1 Registry</strong> for <strong>377 published items</strong> using GS1 Canada tiers, with instant switching to <strong>GTIN Exemption ($0)</strong>, <strong>Custom Annual Cost</strong>, and optional <strong>Per-Unit UPC Sticker/Label Cost</strong>.
             </p>
           </div>
 
@@ -1141,7 +1141,7 @@
           <div>
             <div class="flex items-center justify-between text-xs font-semibold mb-1">
               <label for="inputUpcCount" class="text-slate-800">Items / Barcodes Count</label>
-              <span id="dispUpcCount" class="font-bold text-indigo-700 tabular-nums">385 items</span>
+              <span id="dispUpcCount" class="font-bold text-indigo-700 tabular-nums">377 items</span>
             </div>
             <input
               type="number"
@@ -1149,7 +1149,7 @@
               min="1"
               max="10000"
               step="1"
-              value="385"
+              value="377"
               onchange="handleUpcCountInput(this.value)"
               class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
@@ -1157,7 +1157,7 @@
               <button type="button" onclick="setQuickUpcCount(1)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">1</button>
               <button type="button" onclick="setQuickUpcCount(10)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">10</button>
               <button type="button" onclick="setQuickUpcCount(100)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">100</button>
-              <button type="button" onclick="setQuickUpcCount(385)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 border border-indigo-300 text-indigo-900 hover:bg-indigo-200 cursor-pointer tabular-nums">385 Def</button>
+              <button type="button" onclick="setQuickUpcCount(377)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 border border-indigo-300 text-indigo-900 hover:bg-indigo-200 cursor-pointer tabular-nums">377 Def</button>
               <button type="button" onclick="setQuickUpcCount(1000)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">1,000</button>
             </div>
           </div>
@@ -1179,7 +1179,7 @@
               <option value="advanced_1000">Advanced: Up to 100,000 barcodes ($945/yr + $257.25 activation)</option>
             </select>
             <p id="dispGs1TierDetail" class="text-[11px] text-slate-600 mt-1 leading-snug tabular-nums">
-              385 items maps to Advanced Prefix ($945.00/yr + $257.25 one-time activation).
+              377 published items map to the Advanced Prefix ($945.00/yr + $257.25 one-time activation).
             </p>
           </div>
 
@@ -1494,7 +1494,7 @@
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900">4B. Per-Unit Economics Breakdown (CAD)</h2>
-            <p class="text-xs text-slate-600">Order gross split across COGS, FBM shipping/gateway, FBA unit/storage, and net profit.</p>
+            <p class="text-xs text-slate-600">Order gross split across COGS, FBM shipping + Square fee, FBA unit/storage, and net profit.</p>
           </div>
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums shrink-0">
             Per Order
@@ -1553,7 +1553,7 @@
             <tr class="border-b border-slate-100 align-top">
               <td class="py-2 pr-2 font-bold text-slate-900">FBM fulfillment / order (your side)</td>
               <td class="py-2 pr-2 text-slate-600">Not modeled — Amazon's tool asks you to type your own fulfillment cost</td>
-              <td class="py-2"><span id="h2hFbmFulfill" class="h2h-plate" data-why-text="Your FBM cost per order = FlagShip courier ($11.50 planning) + mailer box ($1.35) + WooCommerce gateway (2.9% + $0.30). Amazon's calculator only sees this if you enter it manually in 'Your fulfillment'.">—</span></td>
+              <td class="py-2"><span id="h2hFbmFulfill" class="h2h-plate" data-why-text="Your FBM cost per order = FlagShip courier ($11.50 planning) + mailer box ($1.35) + Square gateway (2.8% + $0.30 CAD — Square Canada's published online rate; +1.5% international cards). Amazon's calculator only sees this if you enter it manually in 'Your fulfillment'.">—</span></td>
             </tr>
             <tr class="border-b border-slate-100 align-top">
               <td class="py-2 pr-2 font-bold text-slate-900">Net contribution / order — 100% FBA</td>
@@ -1760,7 +1760,7 @@
             <span class="font-bold text-indigo-900">GTIN / GS1 UPC / CIPO</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">Global Trade Item Number, GS1 Canada tiers (default 385 items), GTIN exemption, and CIPO trademarks.</p>
+          <p class="text-slate-700 leading-relaxed">Global Trade Item Number, GS1 Canada tiers (default 377 published items), GTIN exemption, and CIPO trademarks.</p>
         </a>
 
         <a id="gl-cogs" href="#var-cogs" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
@@ -1828,8 +1828,9 @@
           <li><strong>Amazon.ca FBA fulfillment rates — seasonal &amp; granular.</strong> Dimensional weight = L × W × H (cm) ÷ 5,000; Amazon charges on the greater of actual vs. dimensional weight, rounded up to the next weight band. Holiday peak fulfillment rates apply <strong>Oct 15 – Jan 14</strong> (measured ≈ +6% on standard tiers: Standard 1.5 kg $9.60 non-peak → $10.17 peak). New size tiers from Jan 15, 2027. <strong>Low-Price FBA:</strong> −$0.80 off the fulfillment fee when item price &lt; CA$14 (all tiers). <strong>Dangerous goods / lithium batteries:</strong> +CA$0.11/unit. <strong>SIPP</strong> (ships in product packaging): small per-unit discount. Source: <a class="text-indigo-700 underline" href="https://selldart.com/guides/amazon-fba-fees-canada" target="_blank" rel="noopener">selldart Canada fee guide (built from Amazon.ca Seller Central fee tables)</a>; confirm per-SKU rates in Seller Central. Verified 2026-12-11.</li>
           <li><strong>FBM health targets — ODR &lt; 1%, VTR &gt; 95%, LSR &lt; 4%, pre-fulfillment cancel &lt; 2.5%</strong>. Source: Amazon Seller Central seller-performance requirements. Verified 2026-12-11.</li>
           <li><strong>CIPO trademark filing — $478.15 CAD</strong> (online application, first class of goods/services; effective January 1, 2025; corrected from ~$450 in v1.01). Source: <a class="text-indigo-700 underline" href="https://ised-isde.canada.ca/site/cipo/intellectual-property-trademarks/fees-trademarks" target="_blank" rel="noopener">ISED CIPO fee list</a>. Verified 2026-12-11.</li>
-          <li><strong>GS1 Canada — 385 items → Advanced subscription, $945.00 CAD/yr + one-time $257.25 activation</strong>. Verified 2026-12-11 directly from the GS1 Canada subscription checkout (<a class="text-indigo-700 underline" href="https://gs1ca.org/apps/gs1canada_annualsubscription/?culture=en-ca" target="_blank" rel="noopener">gs1ca.org</a>; screenshots on file), which recommends exactly this tier for 385 barcodes at the $100,001–$250,000 revenue band. Also verified from checkout: Limited (100 barcodes) $525.00/yr; Corporate $1,575.00/yr + $257.25 activation; GTIN 10-pack $105.00 (up to three per Basic subscription). Pricing varies by annual gross revenue band. Individual ($26.25/yr) and Basic ($157.50/yr) figures per GS1 Canada's small-business guide — <em>verify at checkout</em>.</li>
-          <li><strong>Card gateway — 2.9% + $0.30 CAD</strong> per domestic online card transaction (Stripe Canada published rate; WooPayments identical). Source: <a class="text-indigo-700 underline" href="https://stripe.com/ca/pricing" target="_blank" rel="noopener">stripe.com/ca/pricing</a>. Verified 2026-12-11.</li>
+          <li><strong>GS1 Canada — 377 published items (drafts excluded) → Advanced subscription, $945.00 CAD/yr + one-time $257.25 activation</strong>. Verified 2026-12-11 directly from the GS1 Canada subscription checkout (<a class="text-indigo-700 underline" href="https://gs1ca.org/apps/gs1canada_annualsubscription/?culture=en-ca" target="_blank" rel="noopener">gs1ca.org</a>; screenshots on file), which recommends exactly this tier at the $100,001–$250,000 revenue band (verified at checkout when 385 barcodes including drafts were planned; the published catalog of 377 items lands in the same Advanced tier). Also verified from checkout: Limited (100 barcodes) $525.00/yr; Corporate $1,575.00/yr + $257.25 activation; GTIN 10-pack $105.00 (up to three per Basic subscription). Pricing varies by annual gross revenue band. Individual ($26.25/yr) and Basic ($157.50/yr) figures per GS1 Canada's small-business guide — <em>verify at checkout</em>.</li>
+          <li><strong>Live storefront — brixnbloxtoys.com</strong>: 377 published products (drafts excluded), sampled prices spanning CAD $3.00–$600.00 (full range not audited), physical store at Queen Mary's Market, Edmonton AB. Verified 2026-12-11 from the public shop page. The model's default SKU ($60.00 item + $9.99 shipping) is a representative mid-range planning SKU, not a specific listing — swap in any real product's price via the markup slider.</li>
+          <li><strong>Card gateway — 2.8% + $0.30 CAD</strong> per online (e-commerce) transaction — Square Canada's published rate for the gateway the store actually uses (WooCommerce + Square; +1.5% for cards issued outside Canada; in-person rates differ). Source: <a class="text-indigo-700 underline" href="https://squareup.com/ca/en/payments/our-fees" target="_blank" rel="noopener">squareup.com/ca/en/payments/our-fees</a>. Verified 2026-12-11; some 2026 fee trackers list 2.9% + $0.30 — confirm against your Square dashboard.</li>
           <li><strong>Ad assumptions — CPC $1.15, CVR 6.0% (baseline)</strong>. Benchmarked 2026-12-11 against market data: average Amazon CPC ≈ $1.22 (Ad Badger app data, Jan–Aug 2026); Canada CPC ≈ $1.22 with the highest marketplace ad CVR (~21.5%, Headline 2025 benchmarks, $29.6M managed spend) — this document's 6.0% CVR is deliberately conservative for long-tail toy keywords.</li>
           <li><strong>Brand Referral Bonus — ~10% average</strong> of sale price on Amazon Attribution-tagged external sales (category rates vary ~6.5–11.2%; requires Brand Registry + Attribution, 14-day window). Source: <a class="text-indigo-700 underline" href="https://sell.amazon.com/blog/brand-referral-bonus" target="_blank" rel="noopener">sell.amazon.com/blog/brand-referral-bonus</a>. Verified 2026-12-11.</li>
         </ul>
@@ -1915,7 +1916,7 @@
      *   - GTIN 10-pack add-on: $105.00; up to three 10-packs can be added to a Basic subscription
      * - 100 barcodes (Limited): $525.00/yr (verified from checkout)
      * - >100 barcodes (Advanced prefix, capacity up to 100,000): $945.00/yr + $257.25 one-time
-     *   activation fee (verified from checkout; GS1 recommends Advanced for 385 items)
+     *   activation fee (verified from checkout; GS1 recommends Advanced for this item count)
      * - Corporate: $1,575.00/yr + $257.25 activation (verified from checkout; not modeled)
      */
     const GS1_TIERS = {
@@ -1975,7 +1976,7 @@
     /**
      * Default state configured for Canadian building block sets:
      * - Shipping ownership: 100% FBM (you pick, pack & ship via FlagShip) / 0% FBA (Amazon picks, packs & ships)
-     * - UPC / GTIN: GS1 Registry mode with 385 items (Advanced tier = $945.00/yr = $78.75/mo)
+     * - UPC / GTIN: GS1 Registry mode with 377 published items (Advanced tier = $945.00/yr = $78.75/mo)
      * - Unit COGS: $15.00 CAD, Markup: 300% ($60.00 item price; 75.0% gross margin)
      * - Shipping charged: $9.99 CAD ($69.99 gross order value); FlagShip courier: $11.50; Mailer box: $1.35
      * - Separate FBA per-unit fulfillment: $4.75/unit base (non-peak; holiday peak Oct 15–Jan 14 ≈ +6%) + 3.5% fuel surcharge → $5.21 effective; monthly warehouse storage: $28.00/mo (inactive when FBA % = 0)
@@ -2022,10 +2023,10 @@
       agedStorageSurchargeMonthly: 0,
       avgInventoryAgeDays: 60,
       amazonSharePct: 0,
-      gatewayPct: 2.9,
+      gatewayPct: 2.8,
       gatewayFixed: 0.30,
       upcMode: 'gs1',
-      upcCount: 385,
+      upcCount: 377,
       gs1TierOverride: 'auto',
       upcCustomAnnualCost: 945.00,
       includeActivationAmort: false,
@@ -2062,7 +2063,7 @@
 
     const RECOMMENDED_ACTIONS = [
       { id: 'act_flagship', title: 'Configure FlagShip Canadian courier presets & box dimensions', detail: 'Lock in discounted parcel rates (~$11.50) and pre-set carton sizes for building block sets.' },
-      { id: 'act_gs1_upc', title: 'Verify GS1 Canada barcode coverage for all 385 active items', detail: 'Confirm prefix assignment across your 385 SKUs or audit GTIN exemptions where eligible.' },
+      { id: 'act_gs1_upc', title: 'Verify GS1 Canada barcode coverage for all 377 published items', detail: 'Confirm prefix assignment across your 377 SKUs or audit GTIN exemptions where eligible.' },
       { id: 'act_spapi', title: 'Connect WooCommerce ↔ Amazon SP-API with low-stock buffer', detail: 'Keep a 2–3 unit safety buffer so simultaneous orders never trigger pre-fulfillment cancellations (>2.5%).' },
       { id: 'act_fbm_metrics', title: 'Maintain FBM Buy Box guardrails (ODR < 1%, VTR > 95%, LSR < 4%)', detail: 'Upload valid carrier tracking on every FlagShip dispatch within your handling window.' },
       { id: 'act_landed_price', title: 'Verify landed price ($72.35 incl. referral break-even uplift + $9.99) avoids reference-price suppression', detail: 'Ensure total item + shipping stays competitive so Sponsored Products and Featured Offer stay active.' },
@@ -2077,15 +2078,15 @@
       baseline: {
         label: 'Baseline ($50 Ads)',
         badgeClass: 'bg-indigo-100 text-indigo-900',
-        title: 'Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 385 GS1 Items)',
-        description: 'Balanced starter setup on $15.00 COGS with 300% markup ($60.00 item price + $9.99 shipping), $50.00/mo ad spend, 100% FBM (you pick, pack & ship via FlagShip) / 0% FBA (Amazon ships), GS1 Registry for 385 items ($78.75/mo), and healthy FBM Featured Offer metrics.',
+        title: 'Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 377 GS1 Items)',
+        description: 'Balanced starter setup on $15.00 COGS with 300% markup ($60.00 item price + $9.99 shipping), $50.00/mo ad spend, 100% FBM (you pick, pack & ship via FlagShip) / 0% FBA (Amazon ships), GS1 Registry for 377 published items ($78.75/mo), and healthy FBM Featured Offer metrics.',
         rationales: [
           { k: '300% Markup ($60.00)', v: '75.0% gross margin on item price before shipping, gateway fees, and ads.' },
           { k: '$50.00/mo Ads', v: '~43.5 clicks @ $1.15 CPC × 6.0% CVR ≈ 2.61 ad orders + 25 organic = ~27.6 orders.' },
           { k: '100% FBM / 0% FBA', v: 'You pick, pack & ship via FlagShip (100% FBM); $0 FBA unit or warehouse storage fees.' },
-          { k: '385 GS1 Items ($78.75/mo)', v: 'GS1 Canada Advanced tier ($945/yr ÷ 12) for 385 items; healthy FBM Buy Box metrics.' }
+          { k: '377 GS1 Items ($78.75/mo)', v: 'GS1 Canada Advanced tier ($945/yr ÷ 12) for the 377 published items; healthy FBM Buy Box metrics.' }
         ],
-        partnershipNote: 'Baseline keeps trademarked brand protection active at 100% FBM (you ship) / 0% FBA with GS1 coverage for 385 items so partners retain shipping control and catalog integrity.'
+        partnershipNote: 'Baseline keeps trademarked brand protection active at 100% FBM (you ship) / 0% FBA with GS1 coverage for 377 published items so partners retain shipping control and catalog integrity.'
       },
       max_margin: {
         label: 'Max Margin (Realistic)',
@@ -2193,7 +2194,7 @@
       'Why $50.00': 'monthlyAdSpend',
       'Why $1.15': 'cpc',
       'Why 6% & 25': 'convRatePct',
-      '2.9% + $0.30': 'gatewayPct'
+      '2.8% + $0.30': 'gatewayPct'
     };
 
     // v1.10.19: where each defaulted value comes from, shown inside the tap bubble.
@@ -2213,7 +2214,7 @@
       cpc: 'Sponsored Products keyword CPC (Canadian building-block terms)',
       convRatePct: 'Model assumption — ad conversion baseline',
       organicOrders: 'Model input — current organic volume',
-      gatewayPct: 'WooPayments / Stripe Canadian processing rates',
+      gatewayPct: 'Square Canada published online processing rate 2.8% + $0.30 (squareup.com/ca, verified 2026-12-11; some 2026 fee trackers list 2.9% + $0.30 — confirm in your Square dashboard)',
       fbaInboundPerUnit: 'Amazon 2026 inbound placement rate card (Seller Central)',
       unifiedStorageRate: 'Selldart — Amazon FBA Fees Canada (verified 2026-12-11)'
     };
@@ -2335,7 +2336,7 @@
     }
 
     function computeUpcEconomics() {
-      const upcCount = Math.max(1, Math.round(Number(state.upcCount) || 385));
+      const upcCount = Math.max(1, Math.round(Number(state.upcCount) || 377));
       const upcMode = state.upcMode || 'gs1';
       const tierInfo = resolveGs1TierInfo(upcCount, state.gs1TierOverride);
 
@@ -2722,7 +2723,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.31';
+    const CURRENT_VERSION = '1.10.32';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2808,8 +2809,8 @@
       { key: 'agedStorageSurchargeMonthly', id: 'inputAgedStorage', label: 'Aged Storage Surcharge ($/mo)' },
       { key: 'avgInventoryAgeDays', id: 'inputAvgInventoryAgeDays', label: 'Avg Inventory Age (days)' },
       { key: 'amazonSharePct', id: 'sliderAmazonShare', label: 'FBA Share (%)' },
-      { key: 'gatewayPct', id: 'inputGatewayPct', label: 'WooGateway (%)' },
-      { key: 'gatewayFixed', id: 'inputGatewayFixed', label: 'WooGateway Fixed ($)' },
+      { key: 'gatewayPct', id: 'inputGatewayPct', label: 'Square Rate (%)' },
+      { key: 'gatewayFixed', id: 'inputGatewayFixed', label: 'Square Fixed ($)' },
       { key: 'monthlyAdSpend', id: 'inputAdSpend', label: 'Monthly Ad Spend ($)' },
       { key: 'cpc', id: 'inputCpc', label: 'CPC ($)' },
       { key: 'convRatePct', id: 'inputConvRate', label: 'Ad CVR (%)' },
@@ -3237,7 +3238,7 @@
       renderFixedStackGrid();
       renderRecommendedActions();
       renderAll();
-      showStatusBannerAuto('Reset to defaults: 100% FBM (you ship) / 0% FBA, 385 GS1 items ($78.75/mo), $15 COGS, 300% markup ($60), $50/mo ads.', 4000);
+      showStatusBannerAuto('Reset to defaults: 100% FBM (you ship) / 0% FBA, 377 GS1 items ($78.75/mo), $15 COGS, 300% markup ($60), $50/mo ads.', 4000);
     }
 
     function renderFixedStackGrid() {
@@ -3888,7 +3889,7 @@
         ? `${formatCAD(m.activeFbaInboundMonthly)}/mo (${formatCAD(m.fbaInboundPerUnit)}/u × ${m.fbaInboundUnitsPerMonth} u)`
         : `$0.00/mo (no rate entered — Amazon-optimized = $0.00)`);
 
-      set('h2hFbmFulfill', `${formatCAD(m.fbmFulfillmentAndGateway)}/order (courier ${formatCAD(m.courierCost)} + box ${formatCAD(m.packagingCost)} + gateway ${formatCAD(m.wooGatewayFee)})`);
+      set('h2hFbmFulfill', `${formatCAD(m.fbmFulfillmentAndGateway)}/order (courier ${formatCAD(m.courierCost)} + box ${formatCAD(m.packagingCost)} + Square ${formatCAD(m.wooGatewayFee)})`);
 
       if (fbmM && fbaM) {
         set('h2hNetFba', `${formatCAD(fbaM.blendedContributionPerOrder)}/order`);
