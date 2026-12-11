@@ -107,6 +107,25 @@
       padding: 1px 7px;
       margin-right: 5px;
       vertical-align: middle;
+      cursor: pointer;
+    }
+
+    /* v1.10.14 "Default" bubble: temporary chip-label bubble shown on tap when the
+       value the why-chip explains is still at its local default */
+    #whyBubble {
+      position: fixed;
+      z-index: 80;
+      background: #1e1b4b;
+      color: #e0e7ff;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: opacity 0.15s;
+      pointer-events: none;
+      white-space: nowrap;
     }
 
     @keyframes jumpPulse {
@@ -179,7 +198,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.13 • Constants verified 2026-12-11
+            v1.10.14 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -418,6 +437,9 @@
       </div>
     </div>
 
+    <!-- v1.10.14 "Default" bubble (static element — JS only fills, positions and fades it) -->
+    <div id="whyBubble"></div>
+
     <!-- 2. INTERACTIVE LIVE VARIABLES, GS1 UPC TIERS & FIXED MONTHLY STACK -->
     <section id="sec-variables" aria-label="Interactive Live Variables and Fixed Monthly Stack" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
@@ -587,7 +609,7 @@
           />
           <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
             <span class="why-chip">Why 100% FBM</span>
-            FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Amazon's fulfillment-related take is <strong>both a percentage and fees</strong> — the 15% referral fee (percentage of item + shipping, on every sale) plus per-unit fees (FBA fulfillment + fuel surcharge, or your own FlagShip costs). Defaults to 100% FBM / 0% FBA.
+            FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Amazon's fulfillment-related take is <strong>both a percentage and fees</strong> — the 15% referral fee (percentage of item + shipping, on every sale) plus per-unit fees (FBA fulfillment + fuel surcharge, or your own FlagShip costs). The default price already carries the <strong>~17.65% referral-recovery adjustment</strong> — the exact break-even uplift (+17.647%) that makes the price self-fund Amazon's 15% referral fee instead of eating your margin — so the 100% FBM default still prices every sale correctly. Defaults to 100% FBM / 0% FBA.
           </p>
           <label class="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-700 cursor-pointer">
             <input
@@ -795,7 +817,7 @@
             </div>
             <div id="dispFbaInbound" class="mt-2 text-[11px] text-slate-700 leading-relaxed rounded-lg bg-white border border-slate-200 px-2.5 py-2">$0.00/mo</div>
             <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-              <span class="why-chip">What it is</span>
+              <span class="why-chip" data-why-field="fbaInboundPerUnit">What it is</span>
               A per-unit fee charged when your stock arrives at Amazon's warehouses — the amount depends on how you split the shipment. <strong>Amazon-optimized splits cost $0.00</strong> (requires ≥5 identical cartons per item, same mix in every carton). A minimal split (one destination) is the paid option; the published 2026 standard-size ranges run roughly US$0.14–$1.90/unit, with Amazon.ca pricing the same structure in CAD — confirm your exact tier in Seller Central's Revenue Calculator. At 100% FBM this is never charged, so it defaults to $0.00 and stays there until you use FBA — the estimate button fills a conservative $0.60/u planning value when you're ready. The page amortizes it as a monthly line: fee × units shipped in that month. It scales with FBA share the same way storage does.
             </p>
             <details class="mt-2">
@@ -870,7 +892,7 @@
             </div>
           </div>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-            <span class="why-chip">What it is</span>
+            <span class="why-chip" data-why-field="unifiedStorageRate">What it is</span>
             From <strong>Feb 1, 2027</strong>, Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. At 100% FBM it is never charged; until Feb 1, 2027 the default stays $0 (off, using the Warehouse Storage input above) — once live, the default becomes the ≤180-day rate (your Warehouse Storage value, since Amazon confirms it is unchanged), and only an entered Seller Central rate can raise it. The page never invents a number.
           </p>
           <details class="mt-2">
@@ -2027,6 +2049,55 @@
       if (el) el.classList.add('hidden');
     }
 
+    // v1.10.14: clicking a "Why X" chip shows a temporary "Default" bubble when the value
+    // it explains is still at its local default; a changed value shows no bubble. Lookup
+    // order: an explicit data-why-field attribute on the chip, else the text map below.
+    let whyBubbleTimer = null;
+    const WHY_CHIP_FIELD_BY_TEXT = {
+      'Why $15.00': 'unitCogs',
+      'Why 300%': 'markupPct',
+      'Why $9.99': 'shippingCharged',
+      'Why ±100%': 'referralAdjPct',
+      'Why 100% FBM': 'amazonSharePct',
+      'Why $11.50': 'courierCost',
+      'Why $1.35': 'packagingCost',
+      'Why $4.75': 'fbaFulfillmentPerUnit',
+      'Why 3.5%': 'fbaFuelSurchargePct',
+      'Why 6%': 'fbaPeakUpliftPct',
+      'Why $28.00': 'monthlyWarehouseStorage',
+      'Why $50.00': 'monthlyAdSpend',
+      'Why $1.15': 'cpc',
+      'Why 6% & 25': 'convRatePct',
+      '2.9% + $0.30': 'gatewayPct'
+    };
+
+    function showWhyBubble(text, anchor) {
+      const el = document.getElementById('whyBubble');
+      if (!el || !anchor) return;
+      el.textContent = text;
+      const r = anchor.getBoundingClientRect();
+      const bw = el.offsetWidth, bh = el.offsetHeight;
+      let x = r.left + r.width / 2 - bw / 2;
+      x = Math.max(8, Math.min(window.innerWidth - bw - 8, x));
+      let y = r.top - bh - 8;
+      if (y < 8) y = Math.min(window.innerHeight - bh - 8, r.bottom + 8);
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.opacity = '1';
+      if (whyBubbleTimer) clearTimeout(whyBubbleTimer);
+      whyBubbleTimer = setTimeout(() => { el.style.opacity = '0'; }, 1400);
+    }
+
+    document.addEventListener('click', function (e) {
+      const chip = e.target && e.target.closest ? e.target.closest('.why-chip') : null;
+      if (!chip) return;
+      try {
+        const key = chip.getAttribute('data-why-field') || WHY_CHIP_FIELD_BY_TEXT[(chip.textContent || '').trim()];
+        if (!key || typeof isFieldDirty !== 'function' || isFieldDirty(key)) return;
+        showWhyBubble('Default', chip);
+      } catch (err) { /* bubble is best-effort only */ }
+    }, true);
+
     function evaluateFbmHealth() {
       const notes = [];
       let multiplier = 1.0;
@@ -2484,7 +2555,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.13';
+    const CURRENT_VERSION = '1.10.14';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
