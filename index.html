@@ -198,7 +198,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.16 • Constants verified 2026-12-11
+            v1.10.17 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -337,7 +337,7 @@
           <span id="presetBannerTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-900">
             Baseline ($50 Ads)
           </span>
-          <h2 id="presetBannerTitle" class="text-xs sm:text-sm font-bold text-slate-900">
+          <h2 id="presetBannerTitle" class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
             Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 385 GS1 Items)
           </h2>
         </div>
@@ -594,8 +594,8 @@
             class="w-full styled-range my-2"
           />
           <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-            <span class="why-chip">Why 100% FBM</span>
-            FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Amazon's fulfillment-related take is <strong>both a percentage and fees</strong> — the 15% referral fee (percentage of item + shipping, on every sale) plus per-unit fees (FBA fulfillment + fuel surcharge, or your own FlagShip costs). The default price already carries the <strong>~17.65% referral-recovery adjustment</strong> — the exact break-even uplift (+17.647%) that makes the price self-fund Amazon's 15% referral fee instead of eating your margin — so the 100% FBM default still prices every sale correctly. Defaults to 100% FBM / 0% FBA.
+            <span class="why-chip">Why 17.647%</span>
+            The default price carries an exact <strong>+17.647% referral-recovery adjustment</strong> — the precise break-even uplift that makes the price self-fund Amazon's 15% referral fee instead of eating your margin. <strong>Why start 100% FBM:</strong> with zero FBA volume there are no FBA fulfillment, fuel, storage, or inbound placement fees to guess at — FlagShip's real per-order cost is known, margin stays protected while keyword conversion is still unproven, and FBA can be dialed in with the slider once volume justifies it. Amazon's take is <strong>both a percentage and fees</strong>; at 0% FBA only the 15% referral applies. Defaults to 100% FBM / 0% FBA.
           </p>
           <label class="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-700 cursor-pointer">
             <input
@@ -843,7 +843,7 @@
           </p>
         </div>
 
-        <!-- Age-Based Unified Storage (from Feb 1, 2027) -->
+        <!-- Age-Based Unified Storage -->
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label for="inputUnifiedStorage" class="text-xs font-semibold text-slate-800">Unified Storage, Age-Based ($/mo)</label>
@@ -879,12 +879,12 @@
           </div>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip" data-why-field="unifiedStorageRate">What it is</span>
-            From <strong>Feb 1, 2027</strong>, Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. At 100% FBM it is never charged; until Feb 1, 2027 the default stays $0 (off, using the Warehouse Storage input above) — once live, the default becomes the ≤180-day rate (your Warehouse Storage value, since Amazon confirms it is unchanged), and only an entered Seller Central rate can raise it. The page never invents a number.
+            Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. It works like every other input on this page: enter your monthly rate from Seller Central (0 = off), reset it with the ↺ button like everyone else, and it is fully integrated into the formula — while above $0 it replaces the Warehouse Storage line. It starts at $0.00 for one reason only: this scenario is 100% FBM, so no storage is charged.
           </p>
           <details class="mt-2">
             <summary class="text-[11px] font-semibold text-indigo-700 cursor-pointer">Latest published: ≤180 days ≈ CA$0.30/u/mo — tap for source</summary>
             <div class="mt-1.5 rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-[11px] text-slate-700 leading-relaxed">
-              <p>Reference values for stock <strong>≤180 days old</strong> when the unified fee arrives (Feb 1, 2027): ≈ <strong>CA$0.30/unit/mo</strong> standard off-peak, ≈ <strong>CA$0.57/unit/mo</strong> Oct–Dec peak (per-unit examples, lunch-bag-sized stock). Stock older than 180 days pays more — <strong>those rates are not published yet</strong>.</p>
+              <p>Reference values for stock <strong>≤180 days old</strong>: ≈ <strong>CA$0.30/unit/mo</strong> standard off-peak, ≈ <strong>CA$0.57/unit/mo</strong> Oct–Dec peak (per-unit examples, lunch-bag-sized stock). Older stock pays progressively more — enter your exact monthly rate from Seller Central.</p>
               <p class="mt-1">Source: <a href="https://selldart.com/guides/amazon-fba-fees-canada" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline">Selldart — Amazon FBA Fees Canada</a> (built from Amazon.ca Seller Central fee tables, verified 2026-12-11)</p>
             </div>
           </details>
@@ -1845,17 +1845,14 @@
     // order: grossing the order up by 1/0.85 makes the post-fee gain equal the fee. 17.647%.
     const REFERRAL_BREAK_EVEN_PCT = 100 / 0.85 - 100;
 
-    // v1.10.11: at 100% FBM neither fee is ever charged, so both stay $0 by default. Inbound
+    // v1.10.17: at 100% FBM no FBA fee is ever charged, so both new fees start at $0. Inbound
     // placement is a live Amazon.ca fee (2026 rate structure) — the estimate button fills a
     // conservative $0.60/u planning value inside the published standard-size minimal-split
     // range when FBA is turned on; Amazon-optimized splits (≥5 identical cartons/item) are
-    // $0.00. The unified age-based storage fee is NOT active until Feb 1, 2027 — its default
-    // stays $0 (off) until that date, then becomes the ≤180-day rate (= today's Warehouse
-    // Storage value, which Amazon confirms is unchanged).
+    // $0.00. Unified age-based storage is a plain input like every other field: default $0,
+    // fully integrated (while >0 it replaces the Warehouse Storage line).
     const FBA_INBOUND_PLACEMENT_DEFAULT_PER_UNIT = 0;
     const DEFAULT_MONTHLY_WAREHOUSE_STORAGE = 28.00;
-    const UNIFIED_STORAGE_LIVE = new Date() >= new Date('2027-02-01T00:00:00');
-    const UNIFIED_STORAGE_DEFAULT = UNIFIED_STORAGE_LIVE ? DEFAULT_MONTHLY_WAREHOUSE_STORAGE : 0;
 
     const DEFAULT_STATE = {
       brandStrategy: 'trademarked',
@@ -1881,7 +1878,7 @@
       scaleStorageWithFbaShare: false,
       fbaInboundPerUnit: FBA_INBOUND_PLACEMENT_DEFAULT_PER_UNIT,
       fbaInboundUnitsPerMonth: 0,
-      unifiedStorageRate: UNIFIED_STORAGE_DEFAULT,
+      unifiedStorageRate: 0,
       avgInventoryAgeDays: 60,
       amazonSharePct: 0,
       gatewayPct: 2.9,
@@ -2045,7 +2042,7 @@
       'Why 300%': 'markupPct',
       'Why $9.99': 'shippingCharged',
       'Why ±100%': 'referralAdjPct',
-      'Why 100% FBM': 'amazonSharePct',
+      'Why 17.647%': 'amazonSharePct',
       'Why $11.50': 'courierCost',
       'Why $1.35': 'packagingCost',
       'Why $4.75': 'fbaFulfillmentPerUnit',
@@ -2281,10 +2278,9 @@
       // v1.10.7: two additional FBA monthly line items.
       // Inbound placement: a per-unit fee charged when stock arrives at Amazon's warehouses,
       // amortized as fee × units shipped in that month. $0.00 with Amazon-optimized splits.
-      // Unified age-based storage (eff. Feb 1, 2027): when >0 it REPLACES the legacy
-      // Warehouse Storage line (≤180-day-old stock keeps today's rate; older-stock rates
-      // unpublished, so the default is $0 = off until the fee is live, then the ≤180-day
-      // rate = today's Warehouse Storage value).
+      // Unified age-based storage: a plain input like every other field. When >0 it REPLACES
+      // the legacy Warehouse Storage line (≤180-day-old stock keeps today's rate; older stock
+      // pays more — enter the Seller Central rate).
       const fbaInboundPerUnit = Math.max(0, state.fbaInboundPerUnit === undefined ? 0 : state.fbaInboundPerUnit);
       const fbaInboundUnitsPerMonth = Math.max(0, state.fbaInboundUnitsPerMonth === undefined ? 0 : state.fbaInboundUnitsPerMonth);
       const unifiedStorageRate = Math.max(0, state.unifiedStorageRate === undefined ? 0 : state.unifiedStorageRate);
@@ -2542,7 +2538,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.16';
+    const CURRENT_VERSION = '1.10.17';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2849,18 +2845,18 @@
     function estimateUnifiedStorage() {
       const age = Math.max(0, state.avgInventoryAgeDays === undefined ? 60 : state.avgInventoryAgeDays);
       if (age > 180) {
-        showStatusBannerAuto(`Avg. age ${Math.round(age)} days is past the 180-day threshold: that stock pays a higher age-based unified rate, and Amazon has not published the older-stock rate card for Canada yet (fee effective Feb 1, 2027). Enter the rate from Seller Central when it is announced — left at $0 (off).`, 9000);
+        showStatusBannerAuto(`Avg. age ${Math.round(age)} days is past the 180-day threshold: that stock pays a higher age-based unified rate. Enter your monthly rate from Seller Central — left at $0 (off).`, 9000);
         return;
       }
       const suggestion = Math.max(0, state.monthlyWarehouseStorage === undefined ? 0 : state.monthlyWarehouseStorage);
       if (suggestion <= 0) {
-        showStatusBannerAuto('Enter your Warehouse Storage ($/mo) above first — for stock ≤180 days old the unified fee keeps today\'s rate, so that value is the estimate.', 6000);
+        showStatusBannerAuto('Enter your Warehouse Storage ($/mo) above first — for stock ≤180 days old the age-based fee keeps today\'s rate, so that value is the estimate.', 6000);
         return;
       }
       state.unifiedStorageRate = suggestion;
       markCustomPreset();
       renderAll();
-      showStatusBannerAuto(`Filled ${formatCAD(suggestion)}/mo from your Warehouse Storage input: for stock ≤180 days old the unified age-based fee (eff. Feb 1, 2027) keeps today's rates. While it is above $0 it replaces the Warehouse Storage line in the model.`, 8000);
+      showStatusBannerAuto(`Filled ${formatCAD(suggestion)}/mo from your Warehouse Storage input: for stock ≤180 days old the age-based fee keeps today's rates. While it is above $0 it replaces the Warehouse Storage line in the model.`, 8000);
     }
 
     function handlePricingMetricInput(rawValue) {
