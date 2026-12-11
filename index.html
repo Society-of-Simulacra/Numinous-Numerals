@@ -157,7 +157,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.09 • Constants verified 2026-12-11
+            v1.10 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -634,7 +634,29 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $4.75</span>
-            Per-unit pick, pack &amp; shipping fee when Amazon ships (active when FBA % &gt; 0); separate from monthly warehouse storage.
+            Per-unit pick, pack &amp; shipping fee when Amazon ships (active when FBA % &gt; 0); separate from monthly warehouse storage. This is the <strong>base tier rate only</strong> — Amazon stacks a 3.5% fuel surcharge on it (field below) and holiday peak rates apply Oct 15–Jan 14, so set the tier rate Seller Central currently quotes for your size/weight.
+          </p>
+        </div>
+
+        <!-- FBA Fuel & Logistics Surcharge (v1.10) -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputFbaFuelSurcharge" class="text-xs font-semibold text-slate-800">FBA Fuel &amp; Logistics Surcharge (%)</label>
+            <span id="dispFbaFuelSurcharge" class="text-xs font-bold text-amber-700 tabular-nums">+$0.17/u → $4.92/u</span>
+          </div>
+          <input
+            type="number"
+            id="inputFbaFuelSurcharge"
+            min="0"
+            max="100"
+            step="0.5"
+            value="3.5"
+            onchange="handleNumberInput('fbaFuelSurchargePct', this.value, 0, 100)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why 3.5%</span>
+            Amazon's fuel and logistics-related surcharge on <strong>all Canadian (and US) FBA fulfillment fees since April 17, 2026</strong> — calculated on the fulfillment fee itself, not the sale price, with no announced end date. It also stacks on top of holiday peak fulfillment rates (Oct 15–Jan 14). Amazon's own announcement: "similar to other major carriers, when costs remain elevated, we implement temporary surcharges on our fulfillment fees." Set 0% only if Amazon has retired it — check Seller Central news.
           </p>
         </div>
 
@@ -1441,6 +1463,7 @@
         </p>
         <ul class="text-xs text-slate-700 space-y-1.5 mt-2 list-disc pl-5">
           <li><strong>Amazon.ca referral fee — 15%</strong> of the <em>total sales price</em> (item + shipping + gift wrap) or the per-item minimum, whichever is greater; Toys &amp; Games 15%, minimum <strong>CAD $0.40/item</strong>; charged on FBM and FBA sales alike; refundable minus a capped refund administration fee. Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</li>
+          <li><strong>FBA fuel &amp; logistics surcharge — 3.5%</strong> of the FBA fulfillment fee (not the sale price) on all Canadian and US FBA fulfillment fees, effective <strong>April 17, 2026</strong>, no announced end date; also stacked on top of holiday peak fulfillment rates (Oct 15–Jan 14 in Canada). Source: <a class="text-indigo-700 underline" href="https://sellercentral.amazon.com/seller-forums/discussions/t/7cbc0233-ee5b-4359-978a-dee7cad5c6f4" target="_blank" rel="noopener">Amazon Seller Central announcement</a>. Verified 2026-12-11.</li>
           <li><strong>FBM health targets — ODR &lt; 1%, VTR &gt; 95%, LSR &lt; 4%, pre-fulfillment cancel &lt; 2.5%</strong>. Source: Amazon Seller Central seller-performance requirements. Verified 2026-12-11.</li>
           <li><strong>CIPO trademark filing — $478.15 CAD</strong> (online application, first class of goods/services; effective January 1, 2025; corrected from ~$450 in v1.01). Source: <a class="text-indigo-700 underline" href="https://ised-isde.canada.ca/site/cipo/intellectual-property-trademarks/fees-trademarks" target="_blank" rel="noopener">ISED CIPO fee list</a>. Verified 2026-12-11.</li>
           <li><strong>GS1 Canada — 385 items → Advanced subscription, $945.00 CAD/yr + one-time $257.25 activation</strong>. Verified 2026-12-11 directly from the GS1 Canada subscription checkout (<a class="text-indigo-700 underline" href="https://gs1ca.org/apps/gs1canada_annualsubscription/?culture=en-ca" target="_blank" rel="noopener">gs1ca.org</a>; screenshots on file), which recommends exactly this tier for 385 barcodes at the $100,001–$250,000 revenue band. Also verified from checkout: Limited (100 barcodes) $525.00/yr; Corporate $1,575.00/yr + $257.25 activation; GTIN 10-pack $105.00 (up to three per Basic subscription). Pricing varies by annual gross revenue band. Individual ($26.25/yr) and Basic ($157.50/yr) figures per GS1 Canada's small-business guide — <em>verify at checkout</em>.</li>
@@ -1593,7 +1616,7 @@
      * - UPC / GTIN: GS1 Registry mode with 385 items (Advanced tier = $945.00/yr = $78.75/mo)
      * - Unit COGS: $15.00 CAD, Markup: 300% ($60.00 item price; 75.0% gross margin)
      * - Shipping charged: $9.99 CAD ($69.99 gross order value); FlagShip courier: $11.50; Mailer box: $1.35
-     * - Separate FBA per-unit fulfillment: $4.75/unit & monthly warehouse storage: $28.00/mo (active when FBA % > 0)
+     * - Separate FBA per-unit fulfillment: $4.75/unit base + 3.5% fuel surcharge (= $4.92 effective) & monthly warehouse storage: $28.00/mo (active when FBA % > 0)
      * - Monthly Ad Spend: $50.00 CAD, CPC: $1.15, Ad CVR: 6.0%, Organic Orders: 25/mo
      */
     // Exact break-even price increase that self-funds Amazon's 15% referral fee on the whole
@@ -1611,6 +1634,7 @@
       courierCost: 11.50,
       packagingCost: 1.35,
       fbaFulfillmentPerUnit: 4.75,
+      fbaFuelSurchargePct: 3.5,
       monthlyWarehouseStorage: 28.00,
       scaleStorageWithFbaShare: false,
       amazonSharePct: 0,
@@ -1905,6 +1929,11 @@
       const courierCost = Math.max(0, state.courierCost);
       const packagingCost = Math.max(0, state.packagingCost);
       const fbaFulfillmentPerUnit = Math.max(0, state.fbaFulfillmentPerUnit);
+      // v1.10: Amazon's 3.5% fuel & logistics surcharge (effective April 17, 2026, CA + US,
+      // no announced end date) is charged on the fulfillment fee itself, on top of holiday
+      // peak rates. The base input stays the tier rate; all cost math uses the effective fee.
+      const fbaFuelSurchargePct = Math.min(100, Math.max(0, state.fbaFuelSurchargePct === undefined ? 3.5 : state.fbaFuelSurchargePct));
+      const fbaFulfillmentPerUnitEffective = fbaFulfillmentPerUnit * (1 + fbaFuelSurchargePct / 100);
       const monthlyWarehouseStorage = Math.max(0, state.monthlyWarehouseStorage);
 
       const upc = computeUpcEconomics();
@@ -1941,7 +1970,7 @@
 
       const blendedChannelCostPerOrder =
         amazonReferralFee +
-        fbaShare * fbaFulfillmentPerUnit +
+        fbaShare * fbaFulfillmentPerUnitEffective +
         fbmShare * fbmFulfillmentAndGateway +
         warehouseStoragePerOrder +
         upc.upcLabelCostPerUnit;
@@ -1980,6 +2009,8 @@
         courierCost,
         packagingCost,
         fbaFulfillmentPerUnit,
+        fbaFuelSurchargePct,
+        fbaFulfillmentPerUnitEffective,
         monthlyWarehouseStorage,
         activeMonthlyWarehouseStorage,
         warehouseStoragePerOrder,
@@ -2533,7 +2564,7 @@
           Number(m.cogs.toFixed(2)),
           Number(m.fbaReferralFee.toFixed(2)),
           Number((m.fbmShare * m.fbmFulfillmentAndGateway).toFixed(2)),
-          Number((m.fbaShare * m.fbaFulfillmentPerUnit + m.warehouseStoragePerOrder).toFixed(2)),
+          Number((m.fbaShare * m.fbaFulfillmentPerUnitEffective + m.warehouseStoragePerOrder).toFixed(2)),
           Number(m.blendedContributionPerOrder.toFixed(2))
         ];
         const barColors = [
@@ -2677,7 +2708,13 @@
 
       const fbaActive = m.fbaShare > 0;
       document.getElementById('inputFbaFulfillmentPerUnit').value = m.fbaFulfillmentPerUnit.toFixed(2);
-      document.getElementById('dispFbaFulfillmentPerUnit').textContent = fbaActive ? `${formatCAD(m.fbaFulfillmentPerUnit)}/u` : '$0.00/u (inactive — 0% FBA)';
+      document.getElementById('inputFbaFuelSurcharge').value = m.fbaFuelSurchargePct.toFixed(1);
+      document.getElementById('dispFbaFuelSurcharge').textContent = m.fbaFuelSurchargePct > 0
+        ? `+${formatCAD(m.fbaFulfillmentPerUnitEffective - m.fbaFulfillmentPerUnit)}/u → ${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u`
+        : 'No surcharge';
+      document.getElementById('dispFbaFulfillmentPerUnit').textContent = fbaActive
+        ? `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u incl. ${m.fbaFuelSurchargePct}% fuel`
+        : '$0.00/u (inactive — 0% FBA)';
 
       document.getElementById('inputMonthlyWarehouseStorage').value = m.monthlyWarehouseStorage.toFixed(2);
       document.getElementById('dispMonthlyWarehouseStorage').textContent = fbaActive ? `${formatCAD(m.monthlyWarehouseStorage)}/mo` : '$0.00/mo (inactive — 0% FBA)';
@@ -2749,7 +2786,7 @@
       document.getElementById('liveFormulaReadout').textContent =
         `Orders = ${m.organicOrders.toFixed(0)} org + (${formatCAD(m.adSpend)} ÷ ${formatCAD(m.cpc)} × ${(m.effectiveConvRate * 100).toFixed(2)}% eff. CVR) = ${m.totalOrders.toFixed(1)} | ` +
         `Item = ${formatCAD(m.baseSellingPrice)} + referral adj ${formatCAD(m.referralUpliftDelta)} = ${formatCAD(m.retailPrice)} + Ship ${formatCAD(m.shippingCharged)} → ${formatCAD(m.orderGrossProceeds)} | ` +
-        `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnit + m.warehouseStoragePerOrder)}/order • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
+        `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnitEffective + m.warehouseStoragePerOrder)}/order (incl. ${m.fbaFuelSurchargePct}% fuel) • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
         `UPC (${u.upcCount} items) = ${formatCAD(u.upcMonthlyCost)}/mo + ${formatCAD(u.upcLabelCostPerUnit)}/u label | Contrib/Order = ${formatCAD(m.blendedContributionPerOrder)}`;
 
       // Featured Offer & FBM Health Monitor
