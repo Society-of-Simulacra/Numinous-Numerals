@@ -215,7 +215,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.25 • Constants verified 2026-12-11
+            v1.10.26 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -703,7 +703,7 @@
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label for="inputFbaFuelSurcharge" class="text-xs font-semibold text-slate-800">FBA Fuel &amp; Logistics Surcharge (%)</label>
-            <span id="dispFbaFuelSurcharge" class="px-2 py-0.5 rounded-full text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-300 tabular-nums">+$0.17/u → $4.92/u</span>
+            <span id="dispFbaFuelSurcharge" class="px-2 py-0.5 rounded-full text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-300 tabular-nums cursor-pointer" data-why-text="Fuel & logistics surcharge on the fulfillment fee itself: base $4.75/u + 3.5% → +$0.17/u = $4.92/u (non-peak), stacked after peak uplift and any Low-Price discount. Amazon applies it to Canadian (and US) FBA fulfillment fees since April 17, 2026, no announced end date. Source: Amazon.ca Seller Central fuel & logistics surcharge notice.">+$0.17/u → $4.92/u</span>
           </div>
           <input
             type="number"
@@ -2589,7 +2589,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.25';
+    const CURRENT_VERSION = '1.10.26';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
