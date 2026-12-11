@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.11 • Constants verified 2026-12-11
+            v1.10.12 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -209,24 +209,6 @@
             Unbranded (No TM)
           </button>
         </div>
-
-        <button
-          type="button"
-          id="btnPresetMaxMargin"
-          onclick="applyOptimizationPreset('max_margin')"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 cursor-pointer"
-        >
-          Max Margin (Realistic)
-        </button>
-
-        <button
-          type="button"
-          id="btnPresetMaxRevenue"
-          onclick="applyOptimizationPreset('max_revenue')"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 text-white border border-amber-700 hover:bg-amber-700 cursor-pointer"
-        >
-          Max Revenue (Realistic)
-        </button>
 
         <button
           type="button"
@@ -343,27 +325,6 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onclick="setAdSpendToHalfRevenue()"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
-          >
-            50% Rev
-          </button>
-          <button
-            type="button"
-            onclick="applyOptimizationPreset('max_margin')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
-          >
-            Max Margin (Realistic)
-          </button>
-          <button
-            type="button"
-            onclick="applyOptimizationPreset('max_revenue')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer"
-          >
-            Max Revenue (Realistic)
-          </button>
-          <button
-            type="button"
             onclick="resetAllDefaults()"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer"
           >
@@ -375,6 +336,13 @@
             class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer tabular-nums"
           >
             ↺ <span id="changedCount">0</span> changed
+          </button>
+          <button
+            type="button"
+            onclick="setAdSpendToHalfRevenue()"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
+          >
+            50% Rev
           </button>
         </div>
       </div>
@@ -406,6 +374,13 @@
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Monthly Revenue</div>
           <div id="kpiRevenue" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,932.33</div>
           <div id="kpiOrdersSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">27.6 orders @ $69.99</div>
+          <button
+            type="button"
+            onclick="applyOptimizationPreset('max_revenue')"
+            class="mt-2 w-full px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer"
+          >
+            Max Revenue (Realistic)
+          </button>
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Monthly Cost</div>
@@ -416,6 +391,13 @@
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Est. Monthly Net Profit</div>
           <div id="kpiNetProfit" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$799.86</div>
           <div id="kpiNetMarginSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">41.4% net margin</div>
+          <button
+            type="button"
+            onclick="applyOptimizationPreset('max_margin')"
+            class="mt-2 w-full px-2 py-1 rounded-lg text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+          >
+            Max Margin (Realistic)
+          </button>
         </div>
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Ad ROAS / TACOS &amp; CPA</div>
@@ -2500,7 +2482,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.11';
+    const CURRENT_VERSION = '1.10.12';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2914,6 +2896,14 @@
     }
 
     function applyOptimizationPreset(presetKey) {
+      // v1.10.12: presets toggle — clicking the already-active preset returns every value
+      // to the local default (Baseline), keeping the buttons' appearance unchanged.
+      if (activePreset === presetKey) {
+        resetAllDefaults();
+        const label = (PRESET_PROFILES[presetKey] || {}).label || 'Preset';
+        showStatusBannerAuto(`${label} was already active — all values returned to local defaults.`, 5000);
+        return;
+      }
       const savedActions = { ...state.completedActions };
       const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
       base.completedActions = savedActions;
