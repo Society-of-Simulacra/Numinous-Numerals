@@ -228,7 +228,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.29 • Constants verified 2026-12-11
+            v1.10.30 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -1520,7 +1520,7 @@
             <tr class="border-b border-slate-100 align-top">
               <td class="py-2 pr-2 font-bold text-slate-900">Warehouse storage / month</td>
               <td class="py-2 pr-2 text-slate-600">Age-based unified fee (≤180-day rate unchanged from today's monthly), or classic monthly storage</td>
-              <td class="py-2"><span id="h2hStorage" class="h2h-plate" data-why-text="Monthly storage: uses your unified age-based rate when entered (>0, replaces classic storage), otherwise your Warehouse Storage input. Optional scaling by FBA share multiplies it by the FBA %. Source: Seller Central storage fee guidance, verified 2026-12-11.">—</span></td>
+              <td class="py-2"><span id="h2hStorage" class="h2h-plate" data-why-text="Monthly storage is Amazon-side only: at 0% FBA it is always $0.00 because nothing is ever stored in an Amazon warehouse — the Warehouse Storage input ($28.00/mo estimate) stays dormant until FBA % > 0, and the optional scale-with-FBA rule multiplies it by the FBA %. This is the fee your director is avoiding: Amazon's age-based unified storage (from Feb 1, 2027) keeps today's rates for stock ≤180 days old and charges progressively more the longer it sits, so slow-moving FBA inventory is where storage fees balloon. Source: Seller Central storage fee guidance, verified 2026-12-11.">—</span></td>
             </tr>
             <tr class="border-b border-slate-100 align-top">
               <td class="py-2 pr-2 font-bold text-slate-900">Inbound placement</td>
@@ -2684,7 +2684,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.29';
+    const CURRENT_VERSION = '1.10.30';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3802,8 +3802,16 @@
       if (m.fbaFuelSurchargePct > 0) parts.push(`fuel ${m.fbaFuelSurchargePct}%`);
       set('h2hFulfill', `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u (base ${formatCAD(m.fbaFulfillmentPerUnit)}${parts.length ? ' + ' + parts.join(' + ') : ''})`);
 
-      const storageLabel = m.unifiedStorageActive ? 'unified age-based' : 'classic monthly';
-      set('h2hStorage', `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo ${storageLabel}${m.fbaShare > 0 ? ` • ${formatCAD(m.warehouseStoragePerOrder)}/order at ${Math.round(m.fbaShare * 100)}% FBA` : ''}`);
+      let storageText;
+      if (m.fbaShare === 0 && !m.unifiedStorageActive) {
+        storageText = `$0.00/mo — 0% FBA, nothing stored at Amazon (your ${formatCAD(m.monthlyWarehouseStorage)}/mo warehouse estimate activates only when FBA % > 0)`;
+      } else if (m.fbaShare === 0) {
+        storageText = `$0.00/mo — 0% FBA, nothing stored at Amazon (unified age-based rate ${formatCAD(m.unifiedStorageRate)}/mo entered, also dormant)`;
+      } else {
+        const storageLabel = m.unifiedStorageActive ? 'unified age-based' : 'classic monthly';
+        storageText = `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo ${storageLabel} • ${formatCAD(m.warehouseStoragePerOrder)}/order at ${Math.round(m.fbaShare * 100)}% FBA`;
+      }
+      set('h2hStorage', storageText);
 
       set('h2hInbound', m.fbaInboundPerUnit > 0
         ? `${formatCAD(m.activeFbaInboundMonthly)}/mo (${formatCAD(m.fbaInboundPerUnit)}/u × ${m.fbaInboundUnitsPerMonth} u)`
