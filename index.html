@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.8 • Constants verified 2026-12-11
+            v1.10.9 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -779,7 +779,7 @@
             </p>
           </details>
 
-          <details class="pt-1">
+          <details class="pt-1" id="detailsInboundPlacement">
             <summary class="text-[11px] font-semibold text-indigo-700 cursor-pointer">Inbound placement fee: split options &amp; monthly cost</summary>
             <div class="grid grid-cols-2 gap-1.5 mt-2">
               <div>
@@ -2445,6 +2445,9 @@
     }
 
     let referralSnapDismissed = false;
+    // v1.10.9: inbound placement panel tucks away while $0/unconfigured and pops open
+    // (staying visible) as soon as the fee goes live in the model; tucks back on reset.
+    let inboundPanelWasActive = false;
 
     function handleFbaSeason(value) {
       state.fbaSeasonMode = ['auto', 'peak', 'base'].includes(value) ? value : 'auto';
@@ -2470,7 +2473,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.8';
+    const CURRENT_VERSION = '1.10.9';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3360,6 +3363,13 @@
       document.getElementById('dispFbaInbound').textContent = m.fbaInboundMonthlyRaw > 0
         ? (fbaActive ? `${formatCAD(m.activeFbaInboundMonthly)}/mo` : `${formatCAD(m.fbaInboundMonthlyRaw)}/mo (inactive — 0% FBA)`)
         : '$0.00/mo';
+      const inboundDetails = document.getElementById('detailsInboundPlacement');
+      if (inboundDetails) {
+        const inboundActive = m.fbaInboundPerUnit > 0 || m.fbaInboundUnitsPerMonth > 0;
+        if (inboundActive && !inboundPanelWasActive) inboundDetails.open = true;
+        else if (!inboundActive && inboundPanelWasActive) inboundDetails.open = false;
+        inboundPanelWasActive = inboundActive;
+      }
 
       document.getElementById('inputUnifiedStorage').value = m.unifiedStorageRate.toFixed(2);
       document.getElementById('inputAvgInventoryAgeDays').value = String(Math.round(m.avgInventoryAgeDays));
