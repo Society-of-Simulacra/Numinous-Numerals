@@ -142,7 +142,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.07 • Constants verified 2026-12-11
+            v1.08 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -472,29 +472,46 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $9.99</span>
-            Pass-through shipping charge — no profit is taken on shipping (FlagShip + packaging run ~$12.85/order). Amazon's 15% referral fee on item price + shipping is carried by the item price via the break-even uplift below.
+            Pass-through shipping charge — no profit is taken on shipping (FlagShip + packaging run ~$12.85/order). Amazon's 15% referral fee on item price + shipping is carried by the item price via the referral recovery adjustment below.
           </p>
         </div>
 
-        <!-- Referral Break-Even Price Uplift (v1.05) -->
+        <!-- Amazon Referral Recovery Adjustment (v1.08) -->
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="inputReferralUplift" class="text-xs font-semibold text-slate-800">Referral Break-Even Price Uplift (%)</label>
-            <span id="dispReferralUplift" class="text-xs font-bold text-indigo-700 tabular-nums">No uplift</span>
+            <label for="inputReferralUplift" class="text-xs font-semibold text-slate-800">Amazon Referral Recovery Adjustment (%)</label>
+            <span id="dispReferralUplift" class="text-xs font-bold text-indigo-700 tabular-nums">+17.647% → break-even</span>
           </div>
           <input
-            type="number"
+            type="range"
             id="inputReferralUplift"
-            min="0"
-            max="100"
-            step="5"
-            value="100"
-            oninput="handleNumberInput('referralUpliftPct', this.value, 0, 100)"
-            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            min="-17.647058823529413"
+            max="17.647058823529413"
+            step="0.001"
+            value="17.647058823529413"
+            oninput="handleNumberInput('referralAdjPct', this.value, -17.647058823529413, 17.647058823529413)"
+            class="w-full accent-indigo-600"
           />
+          <div class="flex justify-between gap-1 text-[10px] text-slate-500 mt-0.5 tabular-nums">
+            <span>−17.647% full fee + discount</span>
+            <span class="font-semibold text-slate-700">0% — fee eats your markup</span>
+            <span>+17.647% break-even</span>
+          </div>
+          <div id="referralPartySplit" class="mt-2.5 pt-2.5 border-t border-slate-200 text-[11px] leading-relaxed space-y-0.5"></div>
+          <details class="mt-2">
+            <summary class="text-[11px] font-semibold text-indigo-700 cursor-pointer">What the Amazon referral fee actually is</summary>
+            <div class="text-[11px] text-slate-600 mt-1.5 space-y-1.5 leading-relaxed">
+              <p><strong>It is a commission, not a service fee</strong> — Amazon's margin for making the sale: access to its customer base and traffic, the checkout and payment transaction, and A-to-z Guarantee &amp; fraud protection.</p>
+              <p><strong>Charged on every sale, FBM or FBA alike.</strong> Separate from — and stacked on top of — FBA pick/pack/ship fees, monthly warehouse storage, and the Professional selling plan fee.</p>
+              <p><strong>Base: a percentage of the total sales price</strong> — item price + shipping + gift wrap — or the per-item minimum, whichever is greater. Your $9.99 shipping sits inside the fee base, which is why the recovery adjustment grosses up the whole order, not just the item.</p>
+              <p><strong>Rate: Toys &amp; Games 15% on Amazon.ca, minimum CAD $0.40/item.</strong> Category assignment is Amazon's, not yours — a miscategorized listing pays a different rate, so confirm the ASIN's category in Seller Central.</p>
+              <p><strong>On refunds</strong>, the referral fee is credited back minus a refund administration fee (Amazon keeps a capped percentage of the referral portion), so a return does not fully unwind it.</p>
+              <p class="text-slate-500">Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</p>
+            </div>
+          </details>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-            <span class="why-chip">Why 100%</span>
-            Shipping is a pass-through with no margin, so Amazon's 15% referral fee is carried by the item price: at 100%, the Amazon item price rises by exactly the amount that — after the referral fee's own 15% cut of the increase — nets back the full referral cost (exact break-even). 0% turns the uplift off.
+            <span class="why-chip">Why ±17.647%</span>
+            Shipping is pass-through, so Amazon's 15% fee on the whole order is carried by the item price. Grossing the order up by exactly 1 ÷ 0.85 (+17.647%) makes the post-fee gain of the increase equal the fee itself — zero-sum: Amazon is fully paid, your per-unit margin is unchanged, which is the default. 0% sits in the middle: price unchanged, the fee comes out of your markup. Negative values cut the price below base — a deeper discount where your margin pays the fee and the discount.
           </p>
         </div>
 
@@ -1396,7 +1413,7 @@
           Every load-bearing constant below was checked against its current official source on <strong>2026-12-11</strong> (v1.01). Re-verify at the linked source before relying on any figure for filings or contracts. Items marked <em>pending</em> could not be confirmed from a public page and need a checkout-level check.
         </p>
         <ul class="text-xs text-slate-700 space-y-1.5 mt-2 list-disc pl-5">
-          <li><strong>Amazon.ca referral fee — 15%</strong> of item price + shipping (most categories incl. Toys &amp; Games). Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</li>
+          <li><strong>Amazon.ca referral fee — 15%</strong> of the <em>total sales price</em> (item + shipping + gift wrap) or the per-item minimum, whichever is greater; Toys &amp; Games 15%, minimum <strong>CAD $0.40/item</strong>; charged on FBM and FBA sales alike; refundable minus a capped refund administration fee. Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</li>
           <li><strong>FBM health targets — ODR &lt; 1%, VTR &gt; 95%, LSR &lt; 4%, pre-fulfillment cancel &lt; 2.5%</strong>. Source: Amazon Seller Central seller-performance requirements. Verified 2026-12-11.</li>
           <li><strong>CIPO trademark filing — $478.15 CAD</strong> (online application, first class of goods/services; effective January 1, 2025; corrected from ~$450 in v1.01). Source: <a class="text-indigo-700 underline" href="https://ised-isde.canada.ca/site/cipo/intellectual-property-trademarks/fees-trademarks" target="_blank" rel="noopener">ISED CIPO fee list</a>. Verified 2026-12-11.</li>
           <li><strong>GS1 Canada — 385 items → Advanced subscription, $945.00 CAD/yr + one-time $257.25 activation</strong>. Verified 2026-12-11 directly from the GS1 Canada subscription checkout (<a class="text-indigo-700 underline" href="https://gs1ca.org/apps/gs1canada_annualsubscription/?culture=en-ca" target="_blank" rel="noopener">gs1ca.org</a>; screenshots on file), which recommends exactly this tier for 385 barcodes at the $100,001–$250,000 revenue band. Also verified from checkout: Limited (100 barcodes) $525.00/yr; Corporate $1,575.00/yr + $257.25 activation; GTIN 10-pack $105.00 (up to three per Basic subscription). Pricing varies by annual gross revenue band. Individual ($26.25/yr) and Basic ($157.50/yr) figures per GS1 Canada's small-business guide — <em>verify at checkout</em>.</li>
@@ -1552,6 +1569,10 @@
      * - Separate FBA per-unit fulfillment: $4.75/unit & monthly warehouse storage: $28.00/mo (active when FBA % > 0)
      * - Monthly Ad Spend: $50.00 CAD, CPC: $1.15, Ad CVR: 6.0%, Organic Orders: 25/mo
      */
+    // Exact break-even price increase that self-funds Amazon's 15% referral fee on the whole
+    // order: grossing the order up by 1/0.85 makes the post-fee gain equal the fee. 17.647%.
+    const REFERRAL_BREAK_EVEN_PCT = 100 / 0.85 - 100;
+
     const DEFAULT_STATE = {
       brandStrategy: 'trademarked',
       unbrandedPriceErosionPct: 12,
@@ -1559,7 +1580,7 @@
       unitCogs: 15.00,
       markupPct: 300,
       shippingCharged: 9.99,
-      referralUpliftPct: 100,
+      referralAdjPct: REFERRAL_BREAK_EVEN_PCT,
       courierCost: 11.50,
       packagingCost: 1.35,
       fbaFulfillmentPerUnit: 4.75,
@@ -1845,15 +1866,13 @@
       const shippingCharged = Math.max(0, state.shippingCharged);
       const baseOrderGrossProceeds = baseSellingPrice + shippingCharged;
 
-      // v1.05: referral break-even price uplift. Amazon's 15% referral fee is a cost on every
-      // sale and shipping is a pass-through with no margin, so the item price carries it.
-      // Grossing the landed price up by 1/0.85 makes the post-referral gain of the increase
-      // exactly equal to the referral fee itself. Default 100% = exact break-even; 0% = off.
-      const upliftT = Math.min(1, Math.max(0, (state.referralUpliftPct === undefined ? 100 : state.referralUpliftPct) / 100));
-      const referralUpliftDelta = upliftT > 0
-        ? Math.max(0, baseOrderGrossProceeds / 0.85 - baseOrderGrossProceeds) * upliftT
-        : 0;
-      const retailPrice = baseSellingPrice + referralUpliftDelta;
+      // v1.08: Amazon referral recovery adjustment, 0% centered. Negative = price cut below base
+      // (your margin pays the fee plus the discount); +REFERRAL_BREAK_EVEN_PCT = exact zero-sum
+      // break-even where the post-fee gain of the increase equals the referral fee itself.
+      const adjPct = Math.min(REFERRAL_BREAK_EVEN_PCT, Math.max(-REFERRAL_BREAK_EVEN_PCT,
+        state.referralAdjPct === undefined ? REFERRAL_BREAK_EVEN_PCT : state.referralAdjPct));
+      const referralUpliftDelta = (adjPct / 100) * baseOrderGrossProceeds;
+      const retailPrice = Math.max(0, baseSellingPrice + referralUpliftDelta);
       const orderGrossProceeds = retailPrice + shippingCharged;
 
       const courierCost = Math.max(0, state.courierCost);
@@ -1925,7 +1944,8 @@
         baseRetailPrice,
         baseSellingPrice,
         referralUpliftDelta,
-        referralUpliftPct: upliftT * 100,
+        referralAdjPct: adjPct,
+        referralBreakEvenPct: REFERRAL_BREAK_EVEN_PCT,
         retailPrice,
         shippingCharged,
         baseOrderGrossProceeds,
@@ -2601,15 +2621,19 @@
 
       document.getElementById('inputUnitCogs').value = m.cogs.toFixed(2);
       document.getElementById('dispUnitCogs').textContent = formatCAD(m.cogs);
-      document.getElementById('dispRetailPrice').textContent = m.referralUpliftDelta > 0
+      document.getElementById('dispRetailPrice').textContent = Math.abs(m.referralUpliftDelta) > 0.005
         ? `In-house: ${formatCAD(m.baseSellingPrice)} + Amazon: ${formatCAD(m.retailPrice)}`
         : `Price: ${formatCAD(m.retailPrice)}`;
 
       document.getElementById('inputShippingCharged').value = m.shippingCharged.toFixed(2);
-      document.getElementById('inputReferralUplift').value = String(Math.round(m.referralUpliftPct));
-      document.getElementById('dispReferralUplift').textContent = m.referralUpliftDelta > 0
-        ? `+${formatCAD(m.referralUpliftDelta)} → ${formatCAD(m.retailPrice)}`
-        : 'No uplift';
+      document.getElementById('inputReferralUplift').value = String(Number(m.referralAdjPct.toFixed(3)));
+      document.getElementById('dispReferralUplift').textContent = Math.abs(m.referralAdjPct - m.referralBreakEvenPct) < 0.0005
+        ? `+${m.referralAdjPct.toFixed(3)}% → break-even`
+        : `${m.referralAdjPct >= 0 ? '+' : ''}${m.referralAdjPct.toFixed(3)}% → ${formatCAD(m.retailPrice)}`;
+      document.getElementById('referralPartySplit').innerHTML =
+        `<div class="flex justify-between"><span class="text-slate-600">Manufacturer (COGS):</span><span class="font-semibold text-slate-900 tabular-nums">${formatCAD(m.cogs)}</span></div>` +
+        `<div class="flex justify-between"><span class="text-slate-600">Amazon (referral fee — margin for making the sale):</span><span class="font-semibold text-rose-700 tabular-nums">${formatCAD(m.fbaReferralFee)}</span></div>` +
+        `<div class="flex justify-between"><span class="text-slate-600">You (contribution after all costs):</span><span class="font-semibold text-emerald-700 tabular-nums">${formatCAD(m.blendedContributionPerOrder)}</span></div>`;
       document.getElementById('dispOrderGross').textContent = `Gross: ${formatCAD(m.orderGrossProceeds)}`;
 
       document.getElementById('sliderAmazonShare').value = fbaPct;
@@ -2697,7 +2721,7 @@
 
       document.getElementById('liveFormulaReadout').textContent =
         `Orders = ${m.organicOrders.toFixed(0)} org + (${formatCAD(m.adSpend)} ÷ ${formatCAD(m.cpc)} × ${(m.effectiveConvRate * 100).toFixed(2)}% eff. CVR) = ${m.totalOrders.toFixed(1)} | ` +
-        `Item = ${formatCAD(m.baseSellingPrice)} + referral uplift ${formatCAD(m.referralUpliftDelta)} = ${formatCAD(m.retailPrice)} + Ship ${formatCAD(m.shippingCharged)} → ${formatCAD(m.orderGrossProceeds)} | ` +
+        `Item = ${formatCAD(m.baseSellingPrice)} + referral adj ${formatCAD(m.referralUpliftDelta)} = ${formatCAD(m.retailPrice)} + Ship ${formatCAD(m.shippingCharged)} → ${formatCAD(m.orderGrossProceeds)} | ` +
         `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnit + m.warehouseStoragePerOrder)}/order • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
         `UPC (${u.upcCount} items) = ${formatCAD(u.upcMonthlyCost)}/mo + ${formatCAD(u.upcLabelCostPerUnit)}/u label | Contrib/Order = ${formatCAD(m.blendedContributionPerOrder)}`;
 
@@ -2980,7 +3004,13 @@
       if (!snap || snap.schema !== SCHEMA) return false;
       restoring = true;
       safe(function () {
-        if (snap.state && typeof state !== 'undefined') deepOverlay(state, snap.state);
+        if (snap.state && typeof state !== 'undefined') {
+          if (snap.state.referralUpliftPct !== undefined && snap.state.referralAdjPct === undefined) {
+            snap.state.referralAdjPct = (snap.state.referralUpliftPct / 100) * (100 / 0.85 - 100);
+            delete snap.state.referralUpliftPct;
+          }
+          deepOverlay(state, snap.state);
+        }
         if (snap.fbmHealth && typeof fbmHealth !== 'undefined') deepOverlay(fbmHealth, snap.fbmHealth);
         if (snap.preset && typeof activePreset !== 'undefined') activePreset = snap.preset;
         if (typeof renderAll === 'function') renderAll();
