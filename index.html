@@ -110,6 +110,17 @@
       cursor: pointer;
     }
 
+    /* v1.10.18 season-date mini plates inside the season badge (tappable → source bubble) */
+    .season-date {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(180, 83, 9, 0.35);
+      border-radius: 9999px;
+      padding: 0 5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* v1.10.14 "Default" bubble: temporary chip-label bubble shown on tap when the
        value the why-chip explains is still at its local default */
     #whyBubble {
@@ -198,7 +209,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.17 • Constants verified 2026-12-11
+            v1.10.18 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -2059,6 +2070,9 @@
       const el = document.getElementById('whyBubble');
       if (!el || !anchor) return;
       el.textContent = text;
+      const long = text.length > 48;
+      el.style.whiteSpace = long ? 'normal' : 'nowrap';
+      el.style.maxWidth = long ? 'min(320px, 92vw)' : 'none';
       const r = anchor.getBoundingClientRect();
       const bw = el.offsetWidth, bh = el.offsetHeight;
       let x = r.left + r.width / 2 - bw / 2;
@@ -2073,9 +2087,13 @@
     }
 
     document.addEventListener('click', function (e) {
-      const chip = e.target && e.target.closest ? e.target.closest('.why-chip') : null;
+      const t = e.target;
+      const chip = t && t.closest ? t.closest('.why-chip, .season-date') : null;
       if (!chip) return;
       try {
+        const custom = chip.getAttribute('data-why-text');
+        if (custom) { showWhyBubble(custom, chip); return; }
+        if (!chip.classList.contains('why-chip')) return;
         const key = chip.getAttribute('data-why-field') || WHY_CHIP_FIELD_BY_TEXT[(chip.textContent || '').trim()];
         if (!key) return;
         showWhyBubble('Default', chip);
@@ -2538,7 +2556,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.17';
+    const CURRENT_VERSION = '1.10.18';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3401,7 +3419,11 @@
       const seasonBadge = document.getElementById('dispFbaSeason');
       const badgeBase = 'px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums border ';
       if (m.fbaSeasonMode === 'auto') {
-        seasonBadge.textContent = m.fbaSeasonPeak ? 'Auto → PEAK (Oct 15–Jan 14)' : 'Auto → Non-peak';
+        if (m.fbaSeasonPeak) {
+          seasonBadge.innerHTML = 'Auto → PEAK (<span class="season-date" data-why-text="Peak window start — Amazon.ca holiday peak fulfillment rates run Oct 15–Jan 14 (≈ +6% here, measured from published standard-tier rates: $9.60 → $10.17 at 1.5 kg). Source: Amazon.ca Seller Central holiday peak rate card.">Oct 15</span>–<span class="season-date" data-why-text="Peak window end — non-peak rates resume Jan 15. Source: Amazon.ca Seller Central holiday peak rate card.">Jan 14</span>)';
+        } else {
+          seasonBadge.textContent = 'Auto → Non-peak';
+        }
         seasonBadge.className = badgeBase + (m.fbaSeasonPeak ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200');
       } else {
         seasonBadge.textContent = m.fbaSeasonMode === 'peak' ? 'Forced → Peak' : 'Forced → Non-peak';
