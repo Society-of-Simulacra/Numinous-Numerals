@@ -209,7 +209,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.20 • Constants verified 2026-12-11
+            v1.10.21 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -583,8 +583,8 @@
             </div>
           </details>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-            <span class="why-chip">Why ±100%</span>
-            Full freedom to experiment: the slider spans −100% to +100% of the order gross. The default, +17.647% (exactly 1 ÷ 0.85 − 1), is the zero-sum break-even — Amazon's fee on the whole order is fully funded by the price increase, your margin unchanged. 0% sits in the middle: price unchanged, the fee comes out of your markup. Negative values cut the price below base — your margin pays the fee and the discount. When fees push your contribution down, an amber offer appears to snap back to break-even.
+            <span class="why-chip">Why +17.647%</span>
+            The slider spans −100% to +100% for full freedom to experiment, but the default is <strong>+17.647%</strong> (exactly 1 ÷ 0.85 − 1) — the zero-sum break-even: Amazon's fee on the whole order is fully funded by the price increase, your margin unchanged. 0% sits in the middle: price unchanged, the fee comes out of your markup. Negative values cut the price below base — your margin pays the fee and the discount. When fees push your contribution down, an amber offer appears to snap back to break-even.
           </p>
         </div>
 
@@ -2052,7 +2052,7 @@
       'Why $15.00': 'unitCogs',
       'Why 300%': 'markupPct',
       'Why $9.99': 'shippingCharged',
-      'Why ±100%': 'referralAdjPct',
+      'Why +17.647%': 'referralAdjPct',
       'Why 17.647%': 'amazonSharePct',
       'Why $11.50': 'courierCost',
       'Why $1.35': 'packagingCost',
@@ -2578,7 +2578,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.20';
+    const CURRENT_VERSION = '1.10.21';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
