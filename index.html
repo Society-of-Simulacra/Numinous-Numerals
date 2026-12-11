@@ -142,8 +142,9 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.01 • Constants verified 2026-12-11
+            v1.02 • Constants verified 2026-12-11
           </span>
+          <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
         <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight mt-1 leading-snug">
           BBT Interactive Projections for Amazon
@@ -194,6 +195,14 @@
           class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 cursor-pointer"
         >
           Reset Defaults
+        </button>
+
+        <button
+          type="button"
+          id="btnShareScenario"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-teal-700 border border-teal-300 hover:bg-teal-50 cursor-pointer"
+        >
+          Copy Link
         </button>
       </div>
     </div>
@@ -2782,6 +2791,154 @@
       runImmediateInitAndSelfCheck();
       setupNavigationAndFloatingHelpers();
     });
+  </script>
+  <script>
+  /* v1.02 Scenario Persistence: autosaves every change (localStorage), restores on load,
+     and builds shareable #s= links that encode the full scenario. Self-contained and
+     defensive: every entry point is wrapped so it can never break the document's math. */
+  (function () {
+    'use strict';
+    var SCENARIO_KEY = 'bbt_amazon_projections_scenario_v1';
+    var SCHEMA = 1;
+    var saveTimer = null;
+    var restoring = false;
+
+    function safe(fn) {
+      try { return fn(); } catch (e) {
+        try { console.warn('[scenario]', e && e.message); } catch (_) {}
+        return undefined;
+      }
+    }
+
+    function b64urlEncode(str) {
+      return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64urlDecode(str) {
+      str = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (str.length % 4) str += '=';
+      return decodeURIComponent(escape(atob(str)));
+    }
+
+    function status(msg) {
+      var el = document.getElementById('scenarioStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex');
+    }
+
+    function deepOverlay(base, over) {
+      Object.keys(over).forEach(function (k) {
+        var v = over[k];
+        if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+          deepOverlay(base[k], v);
+        } else {
+          base[k] = (v && typeof v === 'object') ? JSON.parse(JSON.stringify(v)) : v;
+        }
+      });
+      return base;
+    }
+
+    function snapshot() {
+      if (typeof state === 'undefined') return null;
+      var snap = { schema: SCHEMA, savedAt: new Date().toISOString() };
+      if (typeof activePreset !== 'undefined') snap.preset = activePreset;
+      snap.state = JSON.parse(JSON.stringify(state));
+      if (typeof fbmHealth !== 'undefined') snap.fbmHealth = JSON.parse(JSON.stringify(fbmHealth));
+      return snap;
+    }
+
+    function scheduleSave() {
+      if (restoring) return;
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        safe(function () {
+          var snap = snapshot();
+          if (snap) localStorage.setItem(SCENARIO_KEY, JSON.stringify(snap));
+        });
+      }, 600);
+    }
+
+    function applySnap(snap) {
+      if (!snap || snap.schema !== SCHEMA) return false;
+      restoring = true;
+      safe(function () {
+        if (snap.state && typeof state !== 'undefined') deepOverlay(state, snap.state);
+        if (snap.fbmHealth && typeof fbmHealth !== 'undefined') deepOverlay(fbmHealth, snap.fbmHealth);
+        if (snap.preset && typeof activePreset !== 'undefined') activePreset = snap.preset;
+        if (typeof renderAll === 'function') renderAll();
+      });
+      setTimeout(function () { restoring = false; }, 200);
+      return true;
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        status('Share link copied — anyone opening it sees this scenario');
+      } catch (e) {
+        status('Copy failed — the link is in the address bar');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function bindButtons() {
+      var copyBtn = document.getElementById('btnShareScenario');
+      if (!copyBtn) return;
+      copyBtn.addEventListener('click', function () {
+        safe(function () {
+          var snap = snapshot();
+          if (!snap) { status('Nothing to share yet'); return; }
+          var enc = b64urlEncode(JSON.stringify(snap));
+          var url = location.href.split('#')[0] + '#s=' + enc;
+          history.replaceState(null, '', '#s=' + enc);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(
+              function () { status('Share link copied — anyone opening it sees this scenario'); },
+              function () { fallbackCopy(url); }
+            );
+          } else {
+            fallbackCopy(url);
+          }
+        });
+      });
+    }
+
+    function init() {
+      var loaded = null;
+      var source = null;
+      safe(function () {
+        var m = /(?:^|[#&])s=([A-Za-z0-9\-_]+)/.exec(location.hash || '');
+        if (m) { loaded = JSON.parse(b64urlDecode(m[1])); source = 'hash'; }
+      });
+      if (!loaded) {
+        safe(function () {
+          var raw = localStorage.getItem(SCENARIO_KEY);
+          if (raw) { loaded = JSON.parse(raw); source = 'local'; }
+        });
+      }
+      if (loaded && applySnap(loaded)) {
+        status(source === 'hash' ? 'Loaded shared scenario link' : 'Restored your saved scenario');
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(scheduleSave).observe(document.body, { childList: true, subtree: true });
+      }
+      document.addEventListener('change', scheduleSave, true);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { safe(init); safe(bindButtons); });
+    } else {
+      safe(init);
+      safe(bindButtons);
+    }
+  })();
   </script>
 </body>
 </html>
