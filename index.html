@@ -157,8 +157,10 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10 • Constants verified 2026-12-11
+            v1.10.0 • Constants verified 2026-12-11
           </span>
+          <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
+          <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
         <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight mt-1 leading-snug">
@@ -491,7 +493,7 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $9.99</span>
-            Pass-through shipping charge — no profit is taken on shipping (FlagShip + packaging run ~$12.85/order). Amazon's 15% referral fee on item price + shipping is carried by the item price via the referral recovery adjustment below.
+            Pass-through shipping charge — no profit is taken on shipping (FlagShip + packaging run ~$12.85/order). Remember Amazon's fulfillment-related take is <strong>both a percentage and fees</strong>: the 15% referral fee on item price + shipping (carried by the item price via the adjustment below) <em>plus</em> per-unit fulfillment fees and the fuel surcharge (modeled in the FBA fields).
           </p>
         </div>
 
@@ -504,17 +506,23 @@
           <input
             type="range"
             id="inputReferralUplift"
-            min="-17.647058823529413"
-            max="17.647058823529413"
+            min="-100"
+            max="100"
             step="0.001"
             value="17.647058823529413"
-            oninput="handleNumberInput('referralAdjPct', this.value, -17.647058823529413, 17.647058823529413)"
+            oninput="handleNumberInput('referralAdjPct', this.value, -100, 100)"
             class="w-full accent-indigo-600"
           />
           <div class="flex justify-between gap-1 text-[10px] text-slate-500 mt-0.5 tabular-nums">
-            <span>−17.647% full fee + discount</span>
-            <span class="font-semibold text-slate-700">0% — fee eats your markup</span>
+            <span>−100% price → $0</span>
+            <span class="font-semibold text-slate-700">0% — fee eats markup</span>
             <span>+17.647% break-even</span>
+            <span>+100% price ×2</span>
+          </div>
+          <div id="referralSnapNotice" class="hidden mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900">
+            <span id="referralSnapText"></span>
+            <button type="button" onclick="snapReferralToBreakEven()" class="ml-1.5 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer">Snap to break-even (+17.647%)</button>
+            <button type="button" onclick="dismissReferralSnap()" class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 cursor-pointer">Not now</button>
           </div>
           <div id="referralPartySplit" class="mt-2.5 pt-2.5 border-t border-slate-200 text-[11px] leading-relaxed space-y-0.5"></div>
           <details class="mt-2">
@@ -529,8 +537,8 @@
             </div>
           </details>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-            <span class="why-chip">Why ±17.647%</span>
-            Shipping is pass-through, so Amazon's 15% fee on the whole order is carried by the item price. Grossing the order up by exactly 1 ÷ 0.85 (+17.647%) makes the post-fee gain of the increase equal the fee itself — zero-sum: Amazon is fully paid, your per-unit margin is unchanged, which is the default. 0% sits in the middle: price unchanged, the fee comes out of your markup. Negative values cut the price below base — a deeper discount where your margin pays the fee and the discount.
+            <span class="why-chip">Why ±100%</span>
+            Full freedom to experiment: the slider spans −100% to +100% of the order gross. The default, +17.647% (exactly 1 ÷ 0.85 − 1), is the zero-sum break-even — Amazon's fee on the whole order is fully funded by the price increase, your margin unchanged. 0% sits in the middle: price unchanged, the fee comes out of your markup. Negative values cut the price below base — your margin pays the fee and the discount. When fees push your contribution down, an amber offer appears to snap back to break-even.
           </p>
         </div>
 
@@ -552,7 +560,7 @@
           />
           <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
             <span class="why-chip">Why 100% FBM</span>
-            FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Defaults to 100% FBM / 0% FBA.
+            FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Amazon's fulfillment-related take is <strong>both a percentage and fees</strong> — the 15% referral fee (percentage of item + shipping, on every sale) plus per-unit fees (FBA fulfillment + fuel surcharge, or your own FlagShip costs). Defaults to 100% FBM / 0% FBA.
           </p>
           <label class="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-700 cursor-pointer">
             <input
@@ -658,6 +666,75 @@
             <span class="why-chip">Why 3.5%</span>
             Amazon's fuel and logistics-related surcharge on <strong>all Canadian (and US) FBA fulfillment fees since April 17, 2026</strong> — calculated on the fulfillment fee itself, not the sale price, with no announced end date. It also stacks on top of holiday peak fulfillment rates (Oct 15–Jan 14). Amazon's own announcement: "similar to other major carriers, when costs remain elevated, we implement temporary surcharges on our fulfillment fees." Set 0% only if Amazon has retired it — check Seller Central news.
           </p>
+        </div>
+
+        <!-- FBA Rate Seasonality & Granular Rates (v1.10) -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputFbaSeason" class="text-xs font-semibold text-slate-800">FBA Rate Season</label>
+            <span id="dispFbaSeason" class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums">Auto → Non-peak</span>
+          </div>
+          <select
+            id="inputFbaSeason"
+            onchange="handleFbaSeason(this.value)"
+            class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="auto" selected>Auto — follow the calendar (peak Oct 15–Jan 14)</option>
+            <option value="peak">Force Peak rates</option>
+            <option value="base">Force Non-Peak rates</option>
+          </select>
+          <div>
+            <label for="inputFbaPeakUplift" class="text-xs font-semibold text-slate-800">Peak Uplift Over Base (%)</label>
+            <input
+              type="number"
+              id="inputFbaPeakUplift"
+              min="0"
+              max="100"
+              step="0.5"
+              value="6"
+              onchange="handleNumberInput('fbaPeakUpliftPct', this.value, 0, 100)"
+              class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 mt-1"
+            />
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+              <span class="why-chip">Why 6%</span>
+              Measured from Amazon.ca's published rates: Standard 1.5 kg pays $9.60 non-peak → $10.17 peak (≈ +5.9%); other standard tiers land ≈ +6%. Applied only while peak is active.
+            </p>
+          </div>
+          <div class="flex flex-col gap-1.5 text-[11px] text-slate-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chkLowPriceFba" onchange="handleFbaToggle('fbaLowPriceDiscount', this.checked)" class="accent-indigo-600" checked />
+              <span><strong>Low-Price FBA:</strong> −$0.80 off the fulfillment fee when item price &lt; CA$14 (auto-detected from your price)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chkDangerousGoods" onchange="handleFbaToggle('fbaDangerousGoods', this.checked)" class="accent-indigo-600" />
+              <span><strong>Dangerous goods / lithium batteries:</strong> +$0.11 per unit</span>
+            </label>
+          </div>
+          <details class="pt-1">
+            <summary class="text-[11px] font-semibold text-indigo-700 cursor-pointer">Estimate from package: weight &amp; dimensions</summary>
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <div>
+                <label for="inputEstWeightG" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Weight (g)</label>
+                <input type="number" id="inputEstWeightG" min="0" max="50000" step="10" value="600" onchange="handleNumberInput('estWeightG', this.value, 0, 50000)" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="inputEstL" class="block text-[10px] font-semibold text-slate-600 mb-0.5">L (cm)</label>
+                <input type="number" id="inputEstL" min="0" max="500" step="0.5" value="28" onchange="handleNumberInput('estL', this.value, 0, 500)" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="inputEstW" class="block text-[10px] font-semibold text-slate-600 mb-0.5">W (cm)</label>
+                <input type="number" id="inputEstW" min="0" max="500" step="0.5" value="22" onchange="handleNumberInput('estW', this.value, 0, 500)" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="inputEstH" class="block text-[10px] font-semibold text-slate-600 mb-0.5">H (cm)</label>
+                <input type="number" id="inputEstH" min="0" max="500" step="0.5" value="12" onchange="handleNumberInput('estH', this.value, 0, 500)" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div id="dispPackageEstimate" class="mt-2 text-[11px] text-slate-700 leading-relaxed rounded-lg bg-white border border-slate-200 px-2.5 py-2"></div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+              Amazon.ca charges on the <strong>greater of actual vs. dimensional weight</strong> — L × W × H (cm) ÷ 5,000 — rounded up to the next weight band, and re-measures packages itself. Example (verified): 28 × 22 × 12 cm @ 600 g is charged as 1.5 kg → Standard tier $9.60 non-peak / $10.17 peak. Confirm your exact tier rate in Seller Central and enter it as the base fulfillment fee above.
+            </p>
+          </details>
         </div>
 
         <!-- Separate Monthly Warehouse Storage Fee -->
@@ -1383,7 +1460,7 @@
             <span class="font-bold text-indigo-900">FBM vs. FBA (Shipping Only)</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">FBM = Merchant/you handle picking, packing &amp; shipping (FlagShip); FBA = Amazon handles picking, packing &amp; shipping.</p>
+          <p class="text-slate-700 leading-relaxed">FBM = Merchant/you handle picking, packing &amp; shipping (FlagShip); FBA = Amazon handles picking, packing &amp; shipping. Amazon's fulfillment-related cut is a percentage (referral fee) <em>plus</em> per-unit fees (FBA fulfillment + fuel surcharge) — modeled separately in this document.</p>
         </a>
 
         <a id="gl-spapi" href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
@@ -1464,6 +1541,7 @@
         <ul class="text-xs text-slate-700 space-y-1.5 mt-2 list-disc pl-5">
           <li><strong>Amazon.ca referral fee — 15%</strong> of the <em>total sales price</em> (item + shipping + gift wrap) or the per-item minimum, whichever is greater; Toys &amp; Games 15%, minimum <strong>CAD $0.40/item</strong>; charged on FBM and FBA sales alike; refundable minus a capped refund administration fee. Source: <a class="text-indigo-700 underline" href="https://sell.amazon.ca/pricing" target="_blank" rel="noopener">sell.amazon.ca/pricing</a>. Verified 2026-12-11.</li>
           <li><strong>FBA fuel &amp; logistics surcharge — 3.5%</strong> of the FBA fulfillment fee (not the sale price) on all Canadian and US FBA fulfillment fees, effective <strong>April 17, 2026</strong>, no announced end date; also stacked on top of holiday peak fulfillment rates (Oct 15–Jan 14 in Canada). Source: <a class="text-indigo-700 underline" href="https://sellercentral.amazon.com/seller-forums/discussions/t/7cbc0233-ee5b-4359-978a-dee7cad5c6f4" target="_blank" rel="noopener">Amazon Seller Central announcement</a>. Verified 2026-12-11.</li>
+          <li><strong>Amazon.ca FBA fulfillment rates — seasonal &amp; granular.</strong> Dimensional weight = L × W × H (cm) ÷ 5,000; Amazon charges on the greater of actual vs. dimensional weight, rounded up to the next weight band. Holiday peak fulfillment rates apply <strong>Oct 15 – Jan 14</strong> (measured ≈ +6% on standard tiers: Standard 1.5 kg $9.60 non-peak → $10.17 peak). New size tiers from Jan 15, 2027. <strong>Low-Price FBA:</strong> −$0.80 off the fulfillment fee when item price &lt; CA$14 (all tiers). <strong>Dangerous goods / lithium batteries:</strong> +CA$0.11/unit. <strong>SIPP</strong> (ships in product packaging): small per-unit discount. Source: <a class="text-indigo-700 underline" href="https://selldart.com/guides/amazon-fba-fees-canada" target="_blank" rel="noopener">selldart Canada fee guide (built from Amazon.ca Seller Central fee tables)</a>; confirm per-SKU rates in Seller Central. Verified 2026-12-11.</li>
           <li><strong>FBM health targets — ODR &lt; 1%, VTR &gt; 95%, LSR &lt; 4%, pre-fulfillment cancel &lt; 2.5%</strong>. Source: Amazon Seller Central seller-performance requirements. Verified 2026-12-11.</li>
           <li><strong>CIPO trademark filing — $478.15 CAD</strong> (online application, first class of goods/services; effective January 1, 2025; corrected from ~$450 in v1.01). Source: <a class="text-indigo-700 underline" href="https://ised-isde.canada.ca/site/cipo/intellectual-property-trademarks/fees-trademarks" target="_blank" rel="noopener">ISED CIPO fee list</a>. Verified 2026-12-11.</li>
           <li><strong>GS1 Canada — 385 items → Advanced subscription, $945.00 CAD/yr + one-time $257.25 activation</strong>. Verified 2026-12-11 directly from the GS1 Canada subscription checkout (<a class="text-indigo-700 underline" href="https://gs1ca.org/apps/gs1canada_annualsubscription/?culture=en-ca" target="_blank" rel="noopener">gs1ca.org</a>; screenshots on file), which recommends exactly this tier for 385 barcodes at the $100,001–$250,000 revenue band. Also verified from checkout: Limited (100 barcodes) $525.00/yr; Corporate $1,575.00/yr + $257.25 activation; GTIN 10-pack $105.00 (up to three per Basic subscription). Pricing varies by annual gross revenue band. Individual ($26.25/yr) and Basic ($157.50/yr) figures per GS1 Canada's small-business guide — <em>verify at checkout</em>.</li>
@@ -1616,7 +1694,7 @@
      * - UPC / GTIN: GS1 Registry mode with 385 items (Advanced tier = $945.00/yr = $78.75/mo)
      * - Unit COGS: $15.00 CAD, Markup: 300% ($60.00 item price; 75.0% gross margin)
      * - Shipping charged: $9.99 CAD ($69.99 gross order value); FlagShip courier: $11.50; Mailer box: $1.35
-     * - Separate FBA per-unit fulfillment: $4.75/unit base + 3.5% fuel surcharge (= $4.92 effective) & monthly warehouse storage: $28.00/mo (active when FBA % > 0)
+     * - Separate FBA per-unit fulfillment: $4.75/unit base (non-peak; holiday peak Oct 15–Jan 14 ≈ +6%) + 3.5% fuel surcharge → $5.21 effective; monthly warehouse storage: $28.00/mo (active when FBA % > 0)
      * - Monthly Ad Spend: $50.00 CAD, CPC: $1.15, Ad CVR: 6.0%, Organic Orders: 25/mo
      */
     // Exact break-even price increase that self-funds Amazon's 15% referral fee on the whole
@@ -1635,6 +1713,14 @@
       packagingCost: 1.35,
       fbaFulfillmentPerUnit: 4.75,
       fbaFuelSurchargePct: 3.5,
+      fbaSeasonMode: 'auto',
+      fbaPeakUpliftPct: 6,
+      fbaLowPriceDiscount: true,
+      fbaDangerousGoods: false,
+      estWeightG: 600,
+      estL: 28,
+      estW: 22,
+      estH: 12,
       monthlyWarehouseStorage: 28.00,
       scaleStorageWithFbaShare: false,
       amazonSharePct: 0,
@@ -1920,7 +2006,7 @@
       // v1.08: Amazon referral recovery adjustment, 0% centered. Negative = price cut below base
       // (your margin pays the fee plus the discount); +REFERRAL_BREAK_EVEN_PCT = exact zero-sum
       // break-even where the post-fee gain of the increase equals the referral fee itself.
-      const adjPct = Math.min(REFERRAL_BREAK_EVEN_PCT, Math.max(-REFERRAL_BREAK_EVEN_PCT,
+      const adjPct = Math.min(100, Math.max(-100,
         state.referralAdjPct === undefined ? REFERRAL_BREAK_EVEN_PCT : state.referralAdjPct));
       const referralUpliftDelta = (adjPct / 100) * baseOrderGrossProceeds;
       const retailPrice = Math.max(0, baseSellingPrice + referralUpliftDelta);
@@ -1929,11 +2015,25 @@
       const courierCost = Math.max(0, state.courierCost);
       const packagingCost = Math.max(0, state.packagingCost);
       const fbaFulfillmentPerUnit = Math.max(0, state.fbaFulfillmentPerUnit);
-      // v1.10: Amazon's 3.5% fuel & logistics surcharge (effective April 17, 2026, CA + US,
-      // no announced end date) is charged on the fulfillment fee itself, on top of holiday
-      // peak rates. The base input stays the tier rate; all cost math uses the effective fee.
+      // v1.10: Amazon's fulfillment fees are SEASONAL and STACKED. Order of operations per
+      // Amazon.ca's fee schedule: Low-Price FBA discount (<$14 item) → holiday peak uplift
+      // (Oct 15–Jan 14, ≈ +6% measured on standard tiers) → dangerous goods +$0.11 → 3.5%
+      // fuel & logistics surcharge on the final fulfillment fee (effective Apr 17, 2026,
+      // no announced end date). All cost math uses the effective fee.
       const fbaFuelSurchargePct = Math.min(100, Math.max(0, state.fbaFuelSurchargePct === undefined ? 3.5 : state.fbaFuelSurchargePct));
-      const fbaFulfillmentPerUnitEffective = fbaFulfillmentPerUnit * (1 + fbaFuelSurchargePct / 100);
+      const fbaSeasonMode = ['auto', 'peak', 'base'].includes(state.fbaSeasonMode) ? state.fbaSeasonMode : 'auto';
+      const nowDate = new Date();
+      const mm = nowDate.getMonth() + 1, dd = nowDate.getDate();
+      const peakByCalendar = (mm === 10 && dd >= 15) || mm === 11 || mm === 12 || (mm === 1 && dd <= 14);
+      const fbaSeasonPeak = fbaSeasonMode === 'auto' ? peakByCalendar : (fbaSeasonMode === 'peak');
+      const fbaPeakUpliftPct = Math.min(100, Math.max(0, state.fbaPeakUpliftPct === undefined ? 6 : state.fbaPeakUpliftPct));
+      const fbaLowPriceDiscount = state.fbaLowPriceDiscount !== false;
+      const fbaLowPriceEligible = fbaLowPriceDiscount && retailPrice > 0 && retailPrice < 14;
+      const fbaDangerousGoods = state.fbaDangerousGoods === true;
+      let fbaBaseAfterAdjust = fbaFulfillmentPerUnit;
+      if (fbaLowPriceEligible) fbaBaseAfterAdjust = Math.max(0, fbaBaseAfterAdjust - 0.80);
+      if (fbaSeasonPeak) fbaBaseAfterAdjust = fbaBaseAfterAdjust * (1 + fbaPeakUpliftPct / 100);
+      const fbaFulfillmentPerUnitEffective = (fbaBaseAfterAdjust + (fbaDangerousGoods ? 0.11 : 0)) * (1 + fbaFuelSurchargePct / 100);
       const monthlyWarehouseStorage = Math.max(0, state.monthlyWarehouseStorage);
 
       const upc = computeUpcEconomics();
@@ -2010,6 +2110,13 @@
         packagingCost,
         fbaFulfillmentPerUnit,
         fbaFuelSurchargePct,
+        fbaSeasonMode,
+        fbaSeasonPeak,
+        peakByCalendar,
+        fbaPeakUpliftPct,
+        fbaLowPriceEligible,
+        fbaDangerousGoods,
+        fbaBaseAfterAdjust,
         fbaFulfillmentPerUnitEffective,
         monthlyWarehouseStorage,
         activeMonthlyWarehouseStorage,
@@ -2144,6 +2251,7 @@
         hideStatusBanner();
       }
       state[key] = clamped;
+      if (key === 'referralAdjPct') referralSnapDismissed = false;
       markCustomPreset();
       renderAll();
       if (key === 'amazonSharePct') {
@@ -2156,6 +2264,94 @@
       markCustomPreset();
       hideFbaShareNotice();
       renderAll();
+    }
+
+    let referralSnapDismissed = false;
+
+    function handleFbaSeason(value) {
+      state.fbaSeasonMode = ['auto', 'peak', 'base'].includes(value) ? value : 'auto';
+      markCustomPreset();
+      renderAll();
+    }
+
+    function handleFbaToggle(key, checked) {
+      state[key] = Boolean(checked);
+      markCustomPreset();
+      renderAll();
+    }
+
+    function snapReferralToBreakEven() {
+      state.referralAdjPct = REFERRAL_BREAK_EVEN_PCT;
+      referralSnapDismissed = false;
+      markCustomPreset();
+      renderAll();
+    }
+
+    function dismissReferralSnap() {
+      referralSnapDismissed = true;
+      renderAll();
+    }
+
+    const CURRENT_VERSION = '1.10.0';
+
+    function parseVersionFromMessage(msg) {
+      const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
+      return match ? match[1] : null;
+    }
+
+    function compareVersions(a, b) {
+      const pa = String(a).split('.').map(Number);
+      const pb = String(b).split('.').map(Number);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        const x = pa[i] || 0, y = pb[i] || 0;
+        if (x !== y) return x - y;
+      }
+      return 0;
+    }
+
+    async function checkLatestVersion() {
+      const status = document.getElementById('versionCheckStatus');
+      const show = (text, tone) => {
+        if (!status) return;
+        const tones = {
+          info: 'bg-slate-100 text-slate-700 border-slate-300',
+          good: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          warn: 'bg-amber-50 text-amber-800 border-amber-200',
+          bad: 'bg-rose-50 text-rose-800 border-rose-200'
+        };
+        status.textContent = text;
+        status.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums ' + (tones[tone] || tones.info);
+      };
+      show('Checking…', 'info');
+      try {
+        const res = await fetch('https://api.github.com/repos/Society-of-Simulacra/Numinous-Numerals/commits/main', {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const latest = parseVersionFromMessage(data && data.commit && data.commit.message);
+        if (!latest) { show('Could not read latest version', 'warn'); return; }
+        const cmp = compareVersions(latest, CURRENT_VERSION);
+        if (cmp > 0) show(`Update available: v${latest} — hard-refresh the page`, 'warn');
+        else if (cmp < 0) show(`Local v${CURRENT_VERSION} ahead of repo v${latest}`, 'info');
+        else show(`✓ You're on the latest (v${latest})`, 'good');
+      } catch (err) {
+        show('Check failed (network or rate limit)', 'bad');
+      }
+    }
+
+    function renderPackageEstimate() {
+      const el = document.getElementById('dispPackageEstimate');
+      if (!el) return;
+      const wKg = Math.max(0, Number(state.estWeightG) || 0) / 1000;
+      const lenCm = Math.max(0, Number(state.estL) || 0);
+      const widCm = Math.max(0, Number(state.estW) || 0);
+      const heiCm = Math.max(0, Number(state.estH) || 0);
+      const dimKg = (lenCm * widCm * heiCm) / 5000;
+      const billKg = Math.max(wKg, dimKg);
+      const driver = billKg === 0 ? 'enter a package' : (dimKg > wKg ? 'dimensional weight rules — the box is what costs you' : 'actual weight rules');
+      el.innerHTML = `Actual ${wKg.toFixed(2)} kg • Dimensional ${dimKg.toFixed(2)} kg → <strong>charged as ≈ ${billKg.toFixed(2)} kg</strong> (${driver}). Match the base fulfillment fee above to Seller Central's rate for the resulting tier and season.`;
     }
 
     function showFbaShareNotice() {
@@ -2713,8 +2909,35 @@
         ? `+${formatCAD(m.fbaFulfillmentPerUnitEffective - m.fbaFulfillmentPerUnit)}/u → ${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u`
         : 'No surcharge';
       document.getElementById('dispFbaFulfillmentPerUnit').textContent = fbaActive
-        ? `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u incl. ${m.fbaFuelSurchargePct}% fuel`
+        ? `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u incl. ${m.fbaFuelSurchargePct}% fuel${m.fbaSeasonPeak ? ` + peak +${m.fbaPeakUpliftPct}%` : ''}${m.fbaLowPriceEligible ? ' − Low-Price $0.80' : ''}`
         : '$0.00/u (inactive — 0% FBA)';
+
+      document.getElementById('inputFbaSeason').value = m.fbaSeasonMode;
+      document.getElementById('inputFbaPeakUplift').value = m.fbaPeakUpliftPct.toFixed(1);
+      document.getElementById('chkLowPriceFba').checked = state.fbaLowPriceDiscount !== false;
+      document.getElementById('chkDangerousGoods').checked = state.fbaDangerousGoods === true;
+      const seasonBadge = document.getElementById('dispFbaSeason');
+      const badgeBase = 'px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums border ';
+      if (m.fbaSeasonMode === 'auto') {
+        seasonBadge.textContent = m.fbaSeasonPeak ? 'Auto → PEAK (Oct 15–Jan 14)' : 'Auto → Non-peak';
+        seasonBadge.className = badgeBase + (m.fbaSeasonPeak ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200');
+      } else {
+        seasonBadge.textContent = m.fbaSeasonMode === 'peak' ? 'Forced → Peak' : 'Forced → Non-peak';
+        seasonBadge.className = badgeBase + 'bg-sky-50 text-sky-800 border-sky-200';
+      }
+      renderPackageEstimate();
+
+      const snapNotice = document.getElementById('referralSnapNotice');
+      const snapUnder = m.referralAdjPct < m.referralBreakEvenPct - 0.0005;
+      if (snapUnder && !referralSnapDismissed) {
+        const adjText = `${m.referralAdjPct >= 0 ? '+' : ''}${m.referralAdjPct.toFixed(3)}%`;
+        document.getElementById('referralSnapText').textContent = (m.fbaSeasonPeak && m.fbaShare > 0)
+          ? `Peak fulfillment rates + ${m.fbaFuelSurchargePct}% fuel are inflating per-unit costs, and at ${adjText} Amazon's referral fee is also coming out of your margin.`
+          : `At ${adjText}, Amazon's referral fee and per-unit fees are coming out of your margin instead of being carried by the price.`;
+        snapNotice.classList.remove('hidden');
+      } else {
+        snapNotice.classList.add('hidden');
+      }
 
       document.getElementById('inputMonthlyWarehouseStorage').value = m.monthlyWarehouseStorage.toFixed(2);
       document.getElementById('dispMonthlyWarehouseStorage').textContent = fbaActive ? `${formatCAD(m.monthlyWarehouseStorage)}/mo` : '$0.00/mo (inactive — 0% FBA)';
