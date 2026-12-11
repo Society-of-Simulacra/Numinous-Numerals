@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.1 • Constants verified 2026-12-11
+            v1.10.2 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -2341,7 +2341,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.1';
+    const CURRENT_VERSION = '1.10.2';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -3509,15 +3509,22 @@
       window.__acrLinked = true;
       var nodes;
       try { nodes = collect(document.body); } catch (e) { return; }
+      var seenByCard = new Map();
       nodes.forEach(function (node) {
         try {
           var text = node.nodeValue;
+          var card = node.parentElement && node.parentElement.closest('div.rounded-xl, section');
+          if (!card) card = document.body;
+          var seen = seenByCard.get(card);
+          if (!seen) { seen = new Set(); seenByCard.set(card, seen); }
           var frag = document.createDocumentFragment();
           var last = 0, m;
           RE.lastIndex = 0;
           while ((m = RE.exec(text)) !== null) {
             var entry = MAP[m[1]];
             if (!entry) continue;
+            if (seen.has(m[1])) continue;
+            seen.add(m[1]);
             if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
             var a = document.createElement('a');
             a.href = '#' + entry.id;
