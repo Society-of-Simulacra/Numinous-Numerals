@@ -179,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.10 • Constants verified 2026-12-11
+            v1.10.11 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -790,7 +790,7 @@
                   min="0"
                   max="50"
                   step="0.05"
-                  value="0.60"
+                  value="0"
                   onchange="handleNumberInput('fbaInboundPerUnit', this.value, 0, 50)"
                   class="w-full px-2 py-1 text-[11px] font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
@@ -812,8 +812,15 @@
             <div id="dispFbaInbound" class="mt-2 text-[11px] text-slate-700 leading-relaxed rounded-lg bg-white border border-slate-200 px-2.5 py-2">$0.00/mo</div>
             <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
               <span class="why-chip">What it is</span>
-              A per-unit fee charged when your stock arrives at Amazon's warehouses — the amount depends on how you split the shipment. <strong>Amazon-optimized splits cost $0.00</strong> (requires ≥5 identical cartons per item, same mix in every carton). A minimal split (one destination) is the paid option; the published 2026 standard-size ranges run roughly US$0.14–$1.90/unit, with Amazon.ca pricing the same structure in CAD — confirm your exact tier in Seller Central's Revenue Calculator. This fee is <strong>live today</strong>, so the field defaults to $0.60/u — a conservative planning value inside that range; set it to $0.00 if you ship Amazon-optimized splits. The page amortizes it as a monthly line: fee × units shipped in that month (enter units below to activate it). It scales with FBA share the same way storage does.
+              A per-unit fee charged when your stock arrives at Amazon's warehouses — the amount depends on how you split the shipment. <strong>Amazon-optimized splits cost $0.00</strong> (requires ≥5 identical cartons per item, same mix in every carton). A minimal split (one destination) is the paid option; the published 2026 standard-size ranges run roughly US$0.14–$1.90/unit, with Amazon.ca pricing the same structure in CAD — confirm your exact tier in Seller Central's Revenue Calculator. At 100% FBM this is never charged, so it defaults to $0.00 and stays there until you use FBA — the estimate button fills a conservative $0.60/u planning value when you're ready. The page amortizes it as a monthly line: fee × units shipped in that month. It scales with FBA share the same way storage does.
             </p>
+            <details class="mt-2">
+              <summary class="text-[11px] font-semibold text-indigo-700 cursor-pointer">Latest published: ≈US$0.14–$1.90/u standard minimal split — tap for source</summary>
+              <div class="mt-1.5 rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-[11px] text-slate-700 leading-relaxed">
+                <p>2026 rate card (effective Jan 15, 2026): standard-size minimal split runs ≈ <strong>US$0.14–$1.90 per unit</strong> across 10 weight bands (small standard on unit weight, large standard on the greater of unit vs. dimensional weight); Amazon-optimized splits (≥5 identical cartons/item) are <strong>$0.00</strong>. Amazon.ca prices the same structure in CAD; the exact per-unit rate depends on weight band and destination region.</p>
+                <p class="mt-1">Sources: <a href="https://sellercentral.amazon.com/help/hub/reference/external/GC3Q44PBK8BXQW3Z" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline">Amazon Seller Central — FBA inbound placement service fee</a> (official rate card; transcribed 2026-09-18) · <a href="https://www.prepvia.com/blogs/amazon-inbound-placement-fee" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline">PrepVia 2026 breakdown</a></p>
+              </div>
+            </details>
             <button
               type="button"
               onclick="estimateInboundPlacement()"
@@ -880,8 +887,15 @@
           </div>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">What it is</span>
-            From <strong>Feb 1, 2027</strong>, Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. Amazon has not published the older-stock rate card for Canada yet — so until Feb 1, 2027 this defaults to $0 (off, using the Warehouse Storage input above); once the fee is live, the default becomes the ≤180-day rate (your Warehouse Storage value, since Amazon confirms it is unchanged), and only an entered Seller Central rate can raise it — the page never invents a number.
+            From <strong>Feb 1, 2027</strong>, Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. At 100% FBM it is never charged; until Feb 1, 2027 the default stays $0 (off, using the Warehouse Storage input above) — once live, the default becomes the ≤180-day rate (your Warehouse Storage value, since Amazon confirms it is unchanged), and only an entered Seller Central rate can raise it. The page never invents a number.
           </p>
+          <details class="mt-2">
+            <summary class="text-[11px] font-semibold text-indigo-700 cursor-pointer">Latest published: ≤180 days ≈ CA$0.30/u/mo — tap for source</summary>
+            <div class="mt-1.5 rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-[11px] text-slate-700 leading-relaxed">
+              <p>Reference values for stock <strong>≤180 days old</strong> when the unified fee arrives (Feb 1, 2027): ≈ <strong>CA$0.30/unit/mo</strong> standard off-peak, ≈ <strong>CA$0.57/unit/mo</strong> Oct–Dec peak (per-unit examples, lunch-bag-sized stock). Stock older than 180 days pays more — <strong>those rates are not published yet</strong>.</p>
+              <p class="mt-1">Source: <a href="https://selldart.com/guides/amazon-fba-fees-canada" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline">Selldart — Amazon FBA Fees Canada</a> (built from Amazon.ca Seller Central fee tables, verified 2026-12-11)</p>
+            </div>
+          </details>
           <button
             type="button"
             onclick="estimateUnifiedStorage()"
@@ -1839,13 +1853,14 @@
     // order: grossing the order up by 1/0.85 makes the post-fee gain equal the fee. 17.647%.
     const REFERRAL_BREAK_EVEN_PCT = 100 / 0.85 - 100;
 
-    // v1.10.10: defaults represent fees that are actually active. Inbound placement has been a
-    // live Amazon.ca fee since 2024 (2026 rate structure since Jan 15, 2026) — its default is a
-    // conservative planning value inside the published standard-size minimal-split range;
-    // Amazon-optimized splits (≥5 identical cartons/item) cost $0.00 instead. The age-based
-    // unified storage fee is NOT active until Feb 1, 2027 — its default stays $0 (off) until
-    // that date, then becomes the ≤180-day rate, which Amazon confirms equals today's rate.
-    const FBA_INBOUND_PLACEMENT_DEFAULT_PER_UNIT = 0.60;
+    // v1.10.11: at 100% FBM neither fee is ever charged, so both stay $0 by default. Inbound
+    // placement is a live Amazon.ca fee (2026 rate structure) — the estimate button fills a
+    // conservative $0.60/u planning value inside the published standard-size minimal-split
+    // range when FBA is turned on; Amazon-optimized splits (≥5 identical cartons/item) are
+    // $0.00. The unified age-based storage fee is NOT active until Feb 1, 2027 — its default
+    // stays $0 (off) until that date, then becomes the ≤180-day rate (= today's Warehouse
+    // Storage value, which Amazon confirms is unchanged).
+    const FBA_INBOUND_PLACEMENT_DEFAULT_PER_UNIT = 0;
     const DEFAULT_MONTHLY_WAREHOUSE_STORAGE = 28.00;
     const UNIFIED_STORAGE_LIVE = new Date() >= new Date('2027-02-01T00:00:00');
     const UNIFIED_STORAGE_DEFAULT = UNIFIED_STORAGE_LIVE ? DEFAULT_MONTHLY_WAREHOUSE_STORAGE : 0;
@@ -2485,7 +2500,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.10';
+    const CURRENT_VERSION = '1.10.11';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2786,7 +2801,7 @@
       state.fbaInboundPerUnit = suggestion;
       markCustomPreset();
       renderAll();
-      showStatusBannerAuto(`Filled $0.60/u → ${formatCAD(suggestion * units)}/mo at ${units} u/mo. $0.60 is the default conservative planning value inside Amazon's 2026 standard-size minimal-split range (≈US$0.14–$1.90/u); Amazon.ca prices the same structure in CAD — confirm your tier in Seller Central's Revenue Calculator. Amazon-optimized splits (≥5 identical cartons/item) cost $0.00/u: set the field back to 0 if you ship that way.`, 10000);
+      showStatusBannerAuto(`Filled $0.60/u → ${formatCAD(suggestion * units)}/mo at ${units} u/mo. $0.60 is a conservative planning value inside Amazon's 2026 standard-size minimal-split range (≈US$0.14–$1.90/u); Amazon.ca prices the same structure in CAD — confirm your tier in Seller Central's Revenue Calculator. Amazon-optimized splits (≥5 identical cartons/item) cost $0.00/u: set the field back to 0 if you ship that way.`, 10000);
     }
 
     function estimateUnifiedStorage() {
