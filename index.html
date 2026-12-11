@@ -117,6 +117,21 @@
     .jump-highlight {
       animation: jumpPulse 1.4s ease-out;
     }
+
+    /* v1.09 Acronym deep-links: dotted underline, tap jumps to the glossary entry */
+    .acr-link {
+      color: inherit;
+      text-decoration: underline dotted #6366f1;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 2.5px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .acr-link:hover,
+    .acr-link:active {
+      background: #eef2ff;
+      color: #4338ca;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#f6f5f1] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -142,7 +157,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.08 • Constants verified 2026-12-11
+            v1.09 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -338,6 +353,10 @@
       </p>
 
       <div id="presetRationaleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]"></div>
+
+      <p class="text-[11px] text-slate-600 leading-relaxed">
+        <strong>KPI = Key Performance Indicator</strong> — a single headline number that tells you at a glance whether the business is healthy, so you can track it month over month instead of digging through every input. The four cards below (Monthly Revenue, Total Monthly Cost, Net Profit &amp; Net Margin, and ROAS/TACOS/CPA) are this model's KPIs. Every acronym in this document is tappable — it jumps down to its glossary entry in §6.
+      </p>
 
       <!-- 4 Core Monthly KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
@@ -1329,7 +1348,15 @@
 
       <!-- Clickable Glossary Jump-to-Section Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-        <a href="#var-fbm-split" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-kpi" href="#sec-kpis" data-jump-link data-from-glossary class="block rounded-xl border border-indigo-200 bg-indigo-50/40 hover:border-indigo-300 hover:bg-indigo-50/70 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">KPI</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed"><strong>Key Performance Indicator</strong> — one headline number that summarizes business health at a glance, so you track a handful of metrics instead of every input. This model's KPIs: Monthly Revenue, Total Monthly Cost, Net Profit &amp; Net Margin, and ROAS / TACOS / CPA (Section 1).</p>
+        </a>
+
+        <a id="gl-shipping" href="#var-fbm-split" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">FBM vs. FBA (Shipping Only)</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1337,7 +1364,7 @@
           <p class="text-slate-700 leading-relaxed">FBM = Merchant/you handle picking, packing &amp; shipping (FlagShip); FBA = Amazon handles picking, packing &amp; shipping.</p>
         </a>
 
-        <a href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-spapi" href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">SP-API</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1345,7 +1372,7 @@
           <p class="text-slate-700 leading-relaxed">Selling Partner API — syncs WooCommerce inventory buffers, listings, and FlagShip tracking with Amazon.</p>
         </a>
 
-        <a href="#var-upc" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-gtin" href="#var-upc" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">GTIN / GS1 UPC / CIPO</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1353,7 +1380,7 @@
           <p class="text-slate-700 leading-relaxed">Global Trade Item Number, GS1 Canada tiers (default 385 items), GTIN exemption, and CIPO trademarks.</p>
         </a>
 
-        <a href="#var-cogs" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-cogs" href="#var-cogs" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">COGS &amp; Markup / GM</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1361,7 +1388,7 @@
           <p class="text-slate-700 leading-relaxed">Cost of Goods Sold ($15.00), Markup on COGS (300% = $60.00 price), and Gross Margin % (75.0% before fees/ads).</p>
         </a>
 
-        <a href="#sec-ads" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-ads" href="#sec-ads" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">CPC / CVR / ROAS / TACOS / CPA</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1369,15 +1396,15 @@
           <p class="text-slate-700 leading-relaxed">Cost Per Click, Conversion Rate, Return on Ad Spend, Total Ad Cost of Sale, and Cost Per Acquisition.</p>
         </a>
 
-        <a href="#sec-buybox" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-health" href="#sec-buybox" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">ODR / VTR / LSR</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">Order Defect Rate (&lt;1%), Valid Tracking Rate (&gt;95%), and Late Shipment Rate (&lt;4%) on FBM shipments.</p>
+          <p class="text-slate-700 leading-relaxed">Order Defect Rate (&lt;1%), Valid Tracking Rate (&gt;95%), and Late Shipment Rate (&lt;4%) on FBM shipments, tracked per ASIN (Amazon Standard Identification Number — the listing itself).</p>
         </a>
 
-        <a href="#sec-actions" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-compliance" href="#sec-actions" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">PIPEDA / CASL / GST/HST / ITC</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1385,7 +1412,7 @@
           <p class="text-slate-700 leading-relaxed">Canadian privacy law, anti-spam email rules, sales tax, and Input Tax Credits on business GST/HST paid.</p>
         </a>
 
-        <a href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-hosting" href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">CDN / SSL / VPS / OMS</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -1393,7 +1420,7 @@
           <p class="text-slate-700 leading-relaxed">Content Delivery Network, TLS encryption certificate, Virtual Private Server, and Order Management System.</p>
         </a>
 
-        <a href="#sec-charts" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+        <a id="gl-scaling" href="#sec-charts" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="font-bold text-indigo-900">Scaling &amp; Unit Economics</span>
             <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
@@ -2932,6 +2959,119 @@
       runImmediateInitAndSelfCheck();
       setupNavigationAndFloatingHelpers();
     });
+  </script>
+  <script>
+  /* v1.09 Acronym Glossary Deep-Links: wraps every acronym outside the glossary in a tap
+     target that scrolls to its glossary card. Self-contained and defensive. */
+  (function () {
+    'use strict';
+    var MAP = {
+      KPIs: { id: 'gl-kpi', full: 'Key Performance Indicators' },
+      KPI: { id: 'gl-kpi', full: 'Key Performance Indicator' },
+      FBM: { id: 'gl-shipping', full: 'Fulfilment by Merchant (you ship)' },
+      FBA: { id: 'gl-shipping', full: 'Fulfilment by Amazon' },
+      'SP-API': { id: 'gl-spapi', full: 'Selling Partner API' },
+      GTIN: { id: 'gl-gtin', full: 'Global Trade Item Number' },
+      UPC: { id: 'gl-gtin', full: 'Universal Product Code' },
+      GS1: { id: 'gl-gtin', full: 'GS1 — barcode standards body (GS1 Canada)' },
+      CIPO: { id: 'gl-gtin', full: 'Canadian Intellectual Property Office' },
+      COGS: { id: 'gl-cogs', full: 'Cost of Goods Sold' },
+      GM: { id: 'gl-cogs', full: 'Gross Margin' },
+      TACOS: { id: 'gl-ads', full: 'Total Ad Cost of Sale' },
+      ROAS: { id: 'gl-ads', full: 'Return on Ad Spend' },
+      CPC: { id: 'gl-ads', full: 'Cost Per Click' },
+      CVR: { id: 'gl-ads', full: 'Conversion Rate' },
+      CPA: { id: 'gl-ads', full: 'Cost Per Acquisition' },
+      PPC: { id: 'gl-ads', full: 'Pay-Per-Click advertising' },
+      ODR: { id: 'gl-health', full: 'Order Defect Rate' },
+      VTR: { id: 'gl-health', full: 'Valid Tracking Rate' },
+      LSR: { id: 'gl-health', full: 'Late Shipment Rate' },
+      ASIN: { id: 'gl-health', full: 'Amazon Standard Identification Number' },
+      PIPEDA: { id: 'gl-compliance', full: 'Personal Information Protection and Electronic Documents Act' },
+      CASL: { id: 'gl-compliance', full: 'Canadian Anti-Spam Legislation' },
+      GST: { id: 'gl-compliance', full: 'Goods and Services Tax' },
+      HST: { id: 'gl-compliance', full: 'Harmonized Sales Tax' },
+      ITC: { id: 'gl-compliance', full: 'Input Tax Credit' },
+      CDN: { id: 'gl-hosting', full: 'Content Delivery Network' },
+      SSL: { id: 'gl-hosting', full: 'Secure Sockets Layer (TLS certificate)' },
+      VPS: { id: 'gl-hosting', full: 'Virtual Private Server' },
+      OMS: { id: 'gl-hosting', full: 'Order Management System' }
+    };
+    var GLOSSARY = document.getElementById('sec-glossary');
+    var SKIP = 'a,script,style,textarea,input,select,option,button,code,pre';
+    var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
+    var RE = new RegExp('\\b(' + keys.map(function (k) {
+      return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('|') + ')\\b', 'g');
+
+    function collect(root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node.nodeValue || node.nodeValue.length < 2) return NodeFilter.FILTER_REJECT;
+          var el = node.parentElement;
+          if (!el) return NodeFilter.FILTER_REJECT;
+          if (GLOSSARY && (el === GLOSSARY || GLOSSARY.contains(el))) return NodeFilter.FILTER_REJECT;
+          if (el.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+          RE.lastIndex = 0;
+          return RE.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      return nodes;
+    }
+
+    function linkAll() {
+      if (window.__acrLinked) return;
+      window.__acrLinked = true;
+      var nodes;
+      try { nodes = collect(document.body); } catch (e) { return; }
+      nodes.forEach(function (node) {
+        try {
+          var text = node.nodeValue;
+          var frag = document.createDocumentFragment();
+          var last = 0, m;
+          RE.lastIndex = 0;
+          while ((m = RE.exec(text)) !== null) {
+            var entry = MAP[m[1]];
+            if (!entry) continue;
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            var a = document.createElement('a');
+            a.href = '#' + entry.id;
+            a.className = 'acr-link';
+            a.title = entry.full + ' — tap for glossary';
+            a.textContent = m[0];
+            frag.appendChild(a);
+            last = m.index + m[0].length;
+          }
+          if (last === 0) return;
+          if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+          if (node.parentNode) node.parentNode.replaceChild(frag, node);
+        } catch (e) { /* never let one node break the pass */ }
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var link = t && t.closest ? t.closest('a.acr-link') : null;
+      if (!link) return;
+      var id = (link.getAttribute('href') || '').slice(1);
+      var target = id && document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      target.classList.remove('jump-highlight');
+      void target.offsetWidth;
+      target.classList.add('jump-highlight');
+    }, true);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(linkAll, 0); });
+    } else {
+      setTimeout(linkAll, 0);
+    }
+  })();
   </script>
   <script>
   /* v1.02 Scenario Persistence: autosaves every change (localStorage), restores on load,
