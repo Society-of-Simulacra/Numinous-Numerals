@@ -209,7 +209,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.18 • Constants verified 2026-12-11
+            v1.10.19 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -812,9 +812,9 @@
                 />
               </div>
             </div>
-            <div id="dispFbaInbound" class="mt-2 text-[11px] text-slate-700 leading-relaxed rounded-lg bg-white border border-slate-200 px-2.5 py-2">$0.00/mo</div>
+            <div id="dispFbaInbound" class="mt-2 text-[11px] text-slate-700 leading-relaxed rounded-lg bg-white border border-slate-200 px-2.5 py-2 cursor-pointer" data-why-text="Monthly line = fee × units shipped to Amazon that month. Fee source: Amazon 2026 inbound placement rate card — standard minimal split ≈US$0.14–$1.90/u; Amazon-optimized splits (≥5 identical cartons) $0.00. Confirm your tier in Seller Central's Revenue Calculator.">$0.00/mo</div>
             <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-              <span class="why-chip" data-why-field="fbaInboundPerUnit">What it is</span>
+              <span class="why-chip">What it is</span>
               A per-unit fee charged when your stock arrives at Amazon's warehouses — the amount depends on how you split the shipment. <strong>Amazon-optimized splits cost $0.00</strong> (requires ≥5 identical cartons per item, same mix in every carton). A minimal split (one destination) is the paid option; the published 2026 standard-size ranges run roughly US$0.14–$1.90/unit, with Amazon.ca pricing the same structure in CAD — confirm your exact tier in Seller Central's Revenue Calculator. At 100% FBM this is never charged, so it defaults to $0.00 and stays there until you use FBA — the estimate button fills a conservative $0.60/u planning value when you're ready. The page amortizes it as a monthly line: fee × units shipped in that month. It scales with FBA share the same way storage does.
             </p>
             <details class="mt-2">
@@ -858,7 +858,7 @@
         <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label for="inputUnifiedStorage" class="text-xs font-semibold text-slate-800">Unified Storage, Age-Based ($/mo)</label>
-            <span id="dispUnifiedStorage" class="text-xs font-bold text-slate-900 tabular-nums">Off</span>
+            <span id="dispUnifiedStorage" class="text-xs font-bold text-slate-900 tabular-nums cursor-pointer" data-why-text="Off: the Warehouse Storage input is the monthly storage line; a value above $0 replaces it. Reference for ≤180-day-old stock: ≈CA$0.30/unit/mo off-peak, ≈CA$0.57/unit/mo Oct–Dec. Source: Selldart — Amazon FBA Fees Canada (built from Amazon.ca Seller Central fee tables, verified 2026-12-11).">Off</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -889,7 +889,7 @@
             </div>
           </div>
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
-            <span class="why-chip" data-why-field="unifiedStorageRate">What it is</span>
+            <span class="why-chip">What it is</span>
             Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. It works like every other input on this page: enter your monthly rate from Seller Central (0 = off), reset it with the ↺ button like everyone else, and it is fully integrated into the formula — while above $0 it replaces the Warehouse Storage line. It starts at $0.00 for one reason only: this scenario is 100% FBM, so no storage is charged.
           </p>
           <details class="mt-2">
@@ -2066,6 +2066,28 @@
       '2.9% + $0.30': 'gatewayPct'
     };
 
+    // v1.10.19: where each defaulted value comes from, shown inside the tap bubble.
+    const WHY_FIELD_SOURCE = {
+      unitCogs: 'Supplier quote — model assumption',
+      markupPct: 'Model assumption — editable baseline',
+      shippingCharged: 'Model assumption — buyer-paid shipping',
+      referralAdjPct: 'Derived break-even for Amazon.ca\'s 15% referral fee',
+      amazonSharePct: 'Your channel split — model input',
+      courierCost: 'FlagShip discounted parcel rate',
+      packagingCost: 'Model assumption — packaging quote',
+      fbaFulfillmentPerUnit: 'Amazon.ca Seller Central FBA rate card',
+      fbaFuelSurchargePct: 'Amazon 3.5% fuel & logistics surcharge notice (eff. Apr 17, 2026)',
+      fbaPeakUpliftPct: 'Measured: Amazon.ca standard 1.5 kg tier $9.60 → $10.17 peak',
+      monthlyWarehouseStorage: 'Amazon.ca Seller Central storage fee tables',
+      monthlyAdSpend: 'Model assumption — starter ad test budget',
+      cpc: 'Sponsored Products keyword CPC (Canadian building-block terms)',
+      convRatePct: 'Model assumption — ad conversion baseline',
+      organicOrders: 'Model input — current organic volume',
+      gatewayPct: 'WooPayments / Stripe Canadian processing rates',
+      fbaInboundPerUnit: 'Amazon 2026 inbound placement rate card (Seller Central)',
+      unifiedStorageRate: 'Selldart — Amazon FBA Fees Canada (verified 2026-12-11)'
+    };
+
     function showWhyBubble(text, anchor) {
       const el = document.getElementById('whyBubble');
       if (!el || !anchor) return;
@@ -2088,15 +2110,15 @@
 
     document.addEventListener('click', function (e) {
       const t = e.target;
-      const chip = t && t.closest ? t.closest('.why-chip, .season-date') : null;
+      const chip = t && t.closest ? t.closest('[data-why-text], .why-chip') : null;
       if (!chip) return;
       try {
         const custom = chip.getAttribute('data-why-text');
         if (custom) { showWhyBubble(custom, chip); return; }
-        if (!chip.classList.contains('why-chip')) return;
         const key = chip.getAttribute('data-why-field') || WHY_CHIP_FIELD_BY_TEXT[(chip.textContent || '').trim()];
         if (!key) return;
-        showWhyBubble('Default', chip);
+        const src = WHY_FIELD_SOURCE[key];
+        showWhyBubble(src ? `Default — Source: ${src}` : 'Default', chip);
       } catch (err) { /* bubble is best-effort only */ }
     }, true);
 
@@ -2556,7 +2578,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.18';
+    const CURRENT_VERSION = '1.10.19';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2655,6 +2677,9 @@
     ];
 
     function isFieldDirty(key) {
+      // v1.10.19: erosion is locked while trademarked (forced to 0 in the math), so it can
+      // never count as changed or light up its ↺ reset node in that mode.
+      if (key === 'unbrandedPriceErosionPct' && state.brandStrategy !== 'unbranded') return false;
       const def = DEFAULT_STATE[key];
       const cur = state[key];
       if (typeof def === 'number' && typeof cur === 'number') return Math.abs(cur - def) > 1e-9;
@@ -3469,8 +3494,8 @@
       document.getElementById('inputUnifiedStorage').value = m.unifiedStorageRate.toFixed(2);
       document.getElementById('inputAvgInventoryAgeDays').value = String(Math.round(m.avgInventoryAgeDays));
       document.getElementById('dispUnifiedStorage').textContent = m.unifiedStorageActive
-        ? (fbaActive ? `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo (replaces Warehouse Storage)` : `${formatCAD(m.unifiedStorageRate)}/mo (inactive — 0% FBA)`)
-        : `Off — using ${formatCAD(m.monthlyWarehouseStorage)}/mo Warehouse Storage`;
+        ? (fbaActive ? `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo (replaces Warehouse Storage)` : `${formatCAD(m.unifiedStorageRate)}/mo set (inactive — 0% FBA)`)
+        : `Off — ${formatCAD(m.monthlyWarehouseStorage)}/mo Warehouse Storage applies`;
 
       document.getElementById('inputAdSpend').value = m.adSpend.toFixed(2);
       document.getElementById('dispAdSpend').textContent = `${formatCAD(m.adSpend)}/mo`;
@@ -3609,7 +3634,10 @@
         : `Effective ad CVR adjusted from ${(m.rawConvRate * 100).toFixed(2)}% to ${(m.effectiveConvRate * 100).toFixed(2)}% (${multPct}%): ${s.notes.join(' ')}`;
 
       // Partnership / Brand UI
-      document.getElementById('sliderErosion').value = m.erosionPct;
+      const sliderErosionEl = document.getElementById('sliderErosion');
+      sliderErosionEl.value = m.erosionPct;
+      sliderErosionEl.disabled = !m.isUnbranded;
+      sliderErosionEl.classList.toggle('opacity-50', !m.isUnbranded);
       document.getElementById('dispErosionPct').textContent = `${m.erosionPct.toFixed(0)}%`;
       const modePill = document.getElementById('brandModePill');
       if (m.isUnbranded) {
