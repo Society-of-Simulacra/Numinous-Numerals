@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>BBT Interactive Projections for Amazon</title>
+  <!-- Tailwind CSS for responsive layout & Chart.js for stabilized financial charts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    /* System font stack (zero external webfont FOUT/reflow) and strict horizontal overflow guard */
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f6f5f1;
+      color: #0f172a;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* Sticky header offset for clean anchor jumps without JS scroll-thrashing */
+    section[id],
+    div[id],
+    nav[id] {
+      scroll-margin-top: 5.25rem;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fixed-height Chart.js wrappers prevent mobile ResizeObserver infinite height growth / twitching */
+    .chart-shell {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      max-height: 260px;
+      overflow: hidden;
+      contain: strict;
+    }
+
+    .chart-shell canvas {
+      display: block;
+      width: 100% !important;
+      height: 260px !important;
+      max-height: 260px !important;
+    }
+
+    /* Custom select & range slider styling */
+    select.styled-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      padding-right: 2rem;
+    }
+
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    input[type="range"].styled-range::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    .why-chip {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #4338ca;
+      background-color: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 9999px;
+      padding: 1px 7px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    @keyframes jumpPulse {
+      0% { box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.45); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+
+    .jump-highlight {
+      animation: jumpPulse 1.4s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f6f5f1] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Top Header (CSS-only sticky, zero scroll-event layout thrashing) -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            CAD ($) • Canada FBM
+          </span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Building Block Sets
+          </span>
+          <span id="headerChannelBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 tabular-nums">
+            100% FBM (You Ship) / 0% FBA
+          </span>
+          <span id="headerUpcBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200 tabular-nums">
+            GS1: 385 Items ($78.75/mo)
+          </span>
+          <span id="headerPresetBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-300 tabular-nums">
+            Preset: Baseline ($50 Ads)
+          </span>
+        </div>
+        <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight mt-1 leading-snug">
+          BBT Interactive Projections for Amazon
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Brand trademark mode">
+          <button
+            type="button"
+            id="btnModeTrademark"
+            onclick="setBrandStrategy('trademarked')"
+            class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-indigo-600 text-white"
+          >
+            Trademarked Brand
+          </button>
+          <button
+            type="button"
+            id="btnModeUnbranded"
+            onclick="setBrandStrategy('unbranded')"
+            class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900"
+          >
+            Unbranded (No TM)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btnPresetMaxMargin"
+          onclick="applyOptimizationPreset('max_margin')"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 cursor-pointer"
+        >
+          Max Margin (Realistic)
+        </button>
+
+        <button
+          type="button"
+          id="btnPresetMaxRevenue"
+          onclick="applyOptimizationPreset('max_revenue')"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 text-white border border-amber-700 hover:bg-amber-700 cursor-pointer"
+        >
+          Max Revenue (Realistic)
+        </button>
+
+        <button
+          type="button"
+          onclick="resetAllDefaults()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 cursor-pointer"
+        >
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20 space-y-5">
+
+    <!-- 0. TOP JUMP-TO-TOPIC DIRECTORY (1-Column Full Text on Mobile < 640px, Zero Truncation) -->
+    <nav id="top-topics" aria-label="Jump to Topic Directory" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-indigo-600 text-white">
+            Directory
+          </span>
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900">
+            Jump to Topic (Full Mobile Titles)
+          </h2>
+        </div>
+        <span class="text-[11px] text-slate-500">
+          Tap any topic to jump directly to that section
+        </span>
+      </div>
+
+      <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+        <li>
+          <a href="#sec-kpis" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>1. Monthly KPIs &amp; Optimization Presets</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-variables" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>2. Live Unit Variables, FBM vs. FBA &amp; Ads</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#var-upc" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>2B. GS1 Canada UPC Tiers (385 Items)</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-stack" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>3. Fixed Monthly Stack (All 10 Items)</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-ads" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>3B. How Ad Charges &amp; Attribution Work</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-buybox" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>3C. Featured Offer (Buy Box) &amp; FBM Health</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-charts" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>4. Ad Scaling &amp; Unit Economics Charts</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-partnership" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>5. Trademarked vs. Unbranded Partnership</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-glossary" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/60 px-3 py-2.5 font-semibold text-slate-800 hover:text-indigo-900 leading-snug">
+            <span>6. Acronyms Glossary &amp; Hosting Verdict</span>
+            <span class="text-indigo-600 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-actions" data-jump-link class="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:border-emerald-400 hover:bg-emerald-100/80 px-3 py-2.5 font-bold text-emerald-950 leading-snug">
+            <span>8. Requirement &amp; Action Checklist</span>
+            <span class="text-emerald-700 shrink-0 font-bold">↓</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- 1. ACTIVE PRESET BANNER & 4 CORE MONTHLY KPI CARDS -->
+    <section id="sec-kpis" aria-label="Active Preset Summary and Monthly KPIs" class="rounded-2xl border border-indigo-200 bg-white p-3.5 sm:p-5 shadow-xs space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="presetBannerTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-900">
+            Baseline ($50 Ads)
+          </span>
+          <h2 id="presetBannerTitle" class="text-xs sm:text-sm font-bold text-slate-900">
+            Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 385 GS1 Items)
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onclick="setAdSpendToHalfRevenue()"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer"
+          >
+            50% Rev
+          </button>
+          <button
+            type="button"
+            onclick="applyOptimizationPreset('max_margin')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+          >
+            Max Margin (Realistic)
+          </button>
+          <button
+            type="button"
+            onclick="applyOptimizationPreset('max_revenue')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer"
+          >
+            Max Revenue (Realistic)
+          </button>
+          <button
+            type="button"
+            onclick="resetAllDefaults()"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer"
+          >
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <p id="presetBannerDescription" class="text-xs text-slate-700 leading-relaxed">
+        Starts with $15.00 COGS at 300% markup ($60.00 item price + $9.99 shipping), $50.00/mo ad spend, 100% FBM (you pack &amp; ship via FlagShip) / 0% FBA (Amazon ships), GS1 Canada registry for 385 items ($945.00/yr = $78.75/mo), trademarked brand mode, and healthy FBM Featured Offer metrics.
+      </p>
+
+      <div id="presetRationaleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]"></div>
+
+      <!-- 4 Core Monthly KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Monthly Revenue</div>
+          <div id="kpiRevenue" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,932.33</div>
+          <div id="kpiOrdersSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">27.6 orders @ $69.99</div>
+        </div>
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Monthly Cost</div>
+          <div id="kpiTotalCost" class="text-lg sm:text-2xl font-extrabold text-slate-950 tabular-nums mt-0.5">$1,132.47</div>
+          <div id="kpiCostSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">Fixed + Variable + $50.00 Ads</div>
+        </div>
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Est. Monthly Net Profit</div>
+          <div id="kpiNetProfit" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">$799.86</div>
+          <div id="kpiNetMarginSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">41.4% net margin</div>
+        </div>
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Ad ROAS / TACOS &amp; CPA</div>
+          <div id="kpiRoas" class="text-lg sm:text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5">3.65x</div>
+          <div id="kpiTacosSub" class="text-[11px] text-slate-600 tabular-nums mt-0.5">2.6% TACOS • $19.17 CPA</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Non-blocking Inline Message Box (Never uses alert()) -->
+    <div id="statusBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 flex items-center justify-between gap-2">
+      <span id="statusBannerText"></span>
+      <button type="button" onclick="hideStatusBanner()" class="text-xs font-bold underline cursor-pointer shrink-0">Dismiss</button>
+    </div>
+
+    <!-- 2. INTERACTIVE LIVE VARIABLES, GS1 UPC TIERS & FIXED MONTHLY STACK -->
+    <section id="sec-variables" aria-label="Interactive Live Variables and Fixed Monthly Stack" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">
+            Interactive Live Variables &amp; Fixed Monthly Stack
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            FBM vs. FBA strictly defines who handles shipping: <strong>FBM = You pick, pack &amp; ship (FlagShip)</strong> vs. <strong>FBA = Amazon picks, packs &amp; ships</strong>.
+          </p>
+        </div>
+
+        <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200 self-start sm:self-auto" role="group" aria-label="Pricing basis toggle">
+          <button
+            type="button"
+            id="btnBasisMarkup"
+            onclick="setPricingBasis('markup')"
+            class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-slate-900 text-white"
+          >
+            Markup % (300% = $60)
+          </button>
+          <button
+            type="button"
+            id="btnBasisMargin"
+            onclick="setPricingBasis('margin')"
+            class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900"
+          >
+            Gross Margin % (75.0%)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <!-- Unit COGS -->
+        <div id="var-cogs" class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputUnitCogs" class="text-xs font-semibold text-slate-800">Unit COGS ($ CAD)</label>
+            <span id="dispUnitCogs" class="text-xs font-bold text-slate-900 tabular-nums">$15.00</span>
+          </div>
+          <input
+            type="number"
+            id="inputUnitCogs"
+            min="0.5"
+            max="5000"
+            step="0.50"
+            value="15.00"
+            onchange="handleNumberInput('unitCogs', this.value, 0.5, 5000)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $15.00</span>
+            Landed wholesale manufacturing &amp; freight cost per building block set in CAD.
+          </p>
+        </div>
+
+        <!-- Markup % / Gross Margin % -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label id="labelPricingMetric" for="inputPricingMetric" class="text-xs font-semibold text-slate-800">
+              Markup on COGS (%)
+            </label>
+            <span id="dispRetailPrice" class="text-xs font-bold text-indigo-700 tabular-nums">Price: $60.00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="number"
+              id="inputPricingMetric"
+              min="0"
+              max="2000"
+              step="5"
+              value="300"
+              onchange="handlePricingMetricInput(this.value)"
+              class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <span id="dispSecondaryPricingStat" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap tabular-nums">
+              75.0% GM
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why 300%</span>
+            300% markup on $15.00 COGS sets a $60.00 item price ($45.00 gross profit / $60.00 = 75.0% gross margin).
+          </p>
+        </div>
+
+        <!-- Shipping Charged -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputShippingCharged" class="text-xs font-semibold text-slate-800">Shipping Charged to Buyer ($)</label>
+            <span id="dispOrderGross" class="text-xs font-bold text-slate-900 tabular-nums">Gross: $69.99</span>
+          </div>
+          <input
+            type="number"
+            id="inputShippingCharged"
+            min="0"
+            max="1000"
+            step="0.50"
+            value="9.99"
+            onchange="handleNumberInput('shippingCharged', this.value, 0, 1000)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $9.99</span>
+            Offsets FBM parcel shipping while modeling Amazon's 15% referral fee on item price + shipping.
+          </p>
+        </div>
+
+        <!-- Shipping Ownership Split: FBM (You Ship) vs. FBA (Amazon Ships) -->
+        <div id="var-fbm-split" class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="sliderAmazonShare" class="text-xs font-semibold text-slate-800">FBA Share — Amazon Ships (%)</label>
+            <span id="dispChannelSplit" class="text-xs font-bold text-indigo-700 tabular-nums">100% FBM / 0% FBA</span>
+          </div>
+          <input
+            type="range"
+            id="sliderAmazonShare"
+            min="0"
+            max="100"
+            step="5"
+            value="0"
+            oninput="handleNumberInput('amazonSharePct', this.value, 0, 100)"
+            class="w-full styled-range my-2"
+          />
+          <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+            <span class="why-chip">Why 100% FBM</span>
+            FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Defaults to 100% FBM / 0% FBA.
+          </p>
+        </div>
+
+        <!-- FlagShip Courier Cost -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputCourierCost" class="text-xs font-semibold text-slate-800">FlagShip Courier Cost / Order ($)</label>
+            <span id="dispCourierCost" class="text-xs font-bold text-slate-900 tabular-nums">$11.50</span>
+          </div>
+          <input
+            type="number"
+            id="inputCourierCost"
+            min="0"
+            max="1000"
+            step="0.50"
+            value="11.50"
+            onchange="handleNumberInput('courierCost', this.value, 0, 1000)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $11.50</span>
+            Discounted Canadian FBM courier rate via FlagShip for a standard building block parcel.
+          </p>
+        </div>
+
+        <!-- Mailer Box & Padding Cost -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputPackagingCost" class="text-xs font-semibold text-slate-800">Mailer Box &amp; Padding / Order ($)</label>
+            <span id="dispPackagingCost" class="text-xs font-bold text-slate-900 tabular-nums">$1.35</span>
+          </div>
+          <input
+            type="number"
+            id="inputPackagingCost"
+            min="0"
+            max="200"
+            step="0.05"
+            value="1.35"
+            onchange="handleNumberInput('packagingCost', this.value, 0, 200)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $1.35</span>
+            Corrugated outer mailer and protective void fill so set corners arrive crush-free.
+          </p>
+        </div>
+
+        <!-- Separate FBA Per-Unit Fulfillment Fee -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputFbaFulfillmentPerUnit" class="text-xs font-semibold text-slate-800">FBA Fulfillment Fee / Unit ($)</label>
+            <span id="dispFbaFulfillmentPerUnit" class="text-xs font-bold text-slate-900 tabular-nums">$4.75</span>
+          </div>
+          <input
+            type="number"
+            id="inputFbaFulfillmentPerUnit"
+            min="0"
+            max="1000"
+            step="0.25"
+            value="4.75"
+            onchange="handleNumberInput('fbaFulfillmentPerUnit', this.value, 0, 1000)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $4.75</span>
+            Per-unit pick, pack &amp; shipping fee when Amazon ships (active when FBA % &gt; 0); separate from monthly warehouse storage.
+          </p>
+        </div>
+
+        <!-- Separate Monthly Warehouse Storage Fee -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputMonthlyWarehouseStorage" class="text-xs font-semibold text-slate-800">Monthly Warehouse Storage ($/mo)</label>
+            <span id="dispMonthlyWarehouseStorage" class="text-xs font-bold text-slate-900 tabular-nums">$28.00/mo</span>
+          </div>
+          <input
+            type="number"
+            id="inputMonthlyWarehouseStorage"
+            min="0"
+            max="50000"
+            step="1"
+            value="28.00"
+            onchange="handleNumberInput('monthlyWarehouseStorage', this.value, 0, 50000)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $28.00</span>
+            Billed monthly per cubic foot / carton footprint when inventory sits in Amazon warehouses (active when FBA % &gt; 0).
+          </p>
+        </div>
+
+        <!-- Monthly Ad Spend -->
+        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputAdSpend" class="text-xs font-semibold text-slate-900">Monthly Ad Spend ($ CAD)</label>
+            <span id="dispAdSpend" class="text-xs font-bold text-indigo-700 tabular-nums">$50.00/mo</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="number"
+              id="inputAdSpend"
+              min="0"
+              max="250000"
+              step="10"
+              value="50.00"
+              onchange="handleNumberInput('monthlyAdSpend', this.value, 0, 250000)"
+              class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-indigo-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              type="button"
+              onclick="setAdSpendToHalfRevenue()"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 whitespace-nowrap cursor-pointer shrink-0"
+              title="Set monthly ad spend equal to 50% of current monthly revenue"
+            >
+              50% Rev
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="applyAdPreset(0)" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">$0</button>
+            <button type="button" onclick="applyAdPreset(50)" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-indigo-100 border border-indigo-300 text-indigo-900 hover:bg-indigo-200 cursor-pointer tabular-nums">$50 Def</button>
+            <button type="button" onclick="applyAdPreset(250)" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">$250</button>
+            <button type="button" onclick="applyAdPreset(500)" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">$500</button>
+            <button type="button" onclick="applyAdPreset(1000)" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">$1,000</button>
+            <button type="button" onclick="applyAdPreset(2500)" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">$2,500</button>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $50.00</span>
+            Starter monthly test budget (~43.5 clicks at $1.15 CPC) to validate keyword conversion.
+          </p>
+        </div>
+
+        <!-- CPC -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputCpc" class="text-xs font-semibold text-slate-800">Cost Per Click / CPC ($ CAD)</label>
+            <span id="dispCpc" class="text-xs font-bold text-slate-900 tabular-nums">$1.15</span>
+          </div>
+          <input
+            type="number"
+            id="inputCpc"
+            min="0.01"
+            max="100"
+            step="0.05"
+            value="1.15"
+            onchange="handleNumberInput('cpc', this.value, 0.01, 100)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why $1.15</span>
+            Realistic Canadian building-block keyword CPC for focused long-tail buyer search terms.
+          </p>
+        </div>
+
+        <!-- Ad CVR & Organic Orders -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="inputConvRate" class="block text-xs font-semibold text-slate-800 mb-1">Ad CVR (%)</label>
+              <input
+                type="number"
+                id="inputConvRate"
+                min="0"
+                max="100"
+                step="0.5"
+                value="6.0"
+                onchange="handleNumberInput('convRatePct', this.value, 0, 100)"
+                class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="inputOrganicOrders" class="block text-xs font-semibold text-slate-800 mb-1">Organic Orders/Mo</label>
+              <input
+                type="number"
+                id="inputOrganicOrders"
+                min="0"
+                max="50000"
+                step="1"
+                value="25"
+                onchange="handleNumberInput('organicOrders', this.value, 0, 50000)"
+                class="w-full px-2.5 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why 6% &amp; 25</span>
+            6.0% CVR models targeted buyer clicks; 25 organic orders/mo provides immediate non-zero traction.
+          </p>
+        </div>
+
+        <!-- WooCommerce Payment Gateway Fee -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-semibold text-slate-800">WooCommerce Gateway Fee</span>
+            <span id="dispGatewayFee" class="text-xs font-bold text-slate-900 tabular-nums">$2.33 / order</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputGatewayPct" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Rate (%)</label>
+              <input
+                type="number"
+                id="inputGatewayPct"
+                min="0"
+                max="20"
+                step="0.1"
+                value="2.9"
+                onchange="handleNumberInput('gatewayPct', this.value, 0, 20)"
+                class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="inputGatewayFixed" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fixed ($)</label>
+              <input
+                type="number"
+                id="inputGatewayFixed"
+                min="0"
+                max="10"
+                step="0.05"
+                value="0.30"
+                onchange="handleNumberInput('gatewayFixed', this.value, 0, 10)"
+                class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">2.9% + $0.30</span>
+            Standard Canadian Stripe / WooPayments processing fee applied on FBM storefront orders.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2B. GS1 CANADA UPC / GTIN BARCODE MODELING (DEFAULT: 385 ITEMS IN GS1 REGISTRY MODE) -->
+      <div id="var-upc" class="rounded-xl border border-indigo-200 bg-indigo-50/45 p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 pb-2.5 border-b border-indigo-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900">
+                2B. UPC / GTIN Barcode Options &amp; GS1 Canada Price Tiers (Default: 385 Items)
+              </h3>
+              <span id="dispUpcMonthlyBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white tabular-nums">
+                $78.75/mo ($945.00/yr)
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-0.5">
+              Defaults to <strong>GS1 Registry</strong> for <strong>385 items</strong> using GS1 Canada tiers, with instant switching to <strong>GTIN Exemption ($0)</strong>, <strong>Custom Annual Cost</strong>, and optional <strong>Per-Unit UPC Sticker/Label Cost</strong>.
+            </p>
+          </div>
+
+          <div class="inline-flex flex-wrap rounded-xl bg-white p-0.5 border border-indigo-200 self-start lg:self-auto" role="group" aria-label="UPC mode selector">
+            <button
+              type="button"
+              id="btnUpcModeGs1"
+              onclick="setUpcMode('gs1')"
+              class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-indigo-600 text-white"
+            >
+              GS1 Registry
+            </button>
+            <button
+              type="button"
+              id="btnUpcModeExempt"
+              onclick="setUpcMode('exempt')"
+              class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900"
+            >
+              GTIN Exemption ($0)
+            </button>
+            <button
+              type="button"
+              id="btnUpcModeCustom"
+              onclick="setUpcMode('custom')"
+              class="px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900"
+            >
+              Custom Annual ($)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <label for="inputUpcCount" class="text-slate-800">Items / Barcodes Count</label>
+              <span id="dispUpcCount" class="font-bold text-indigo-700 tabular-nums">385 items</span>
+            </div>
+            <input
+              type="number"
+              id="inputUpcCount"
+              min="1"
+              max="10000"
+              step="1"
+              value="385"
+              onchange="handleUpcCountInput(this.value)"
+              class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              <button type="button" onclick="setQuickUpcCount(1)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">1</button>
+              <button type="button" onclick="setQuickUpcCount(10)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">10</button>
+              <button type="button" onclick="setQuickUpcCount(100)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">100</button>
+              <button type="button" onclick="setQuickUpcCount(385)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 border border-indigo-300 text-indigo-900 hover:bg-indigo-200 cursor-pointer tabular-nums">385 Def</button>
+              <button type="button" onclick="setQuickUpcCount(1000)" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer tabular-nums">1,000</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <label for="selGs1TierOverride" class="text-slate-800">GS1 Canada Price Tier</label>
+              <span id="dispGs1TierBadge" class="text-[10px] font-bold text-indigo-700">Advanced (&gt;100)</span>
+            </div>
+            <select
+              id="selGs1TierOverride"
+              onchange="handleGs1TierSelect(this.value)"
+              class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg styled-select focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="auto" selected>Auto by Item Count (Recommended)</option>
+              <option value="individual_1">Individual: 1 UPC ($26.25/yr)</option>
+              <option value="basic_10">Basic: 10 UPCs ($157.50/yr)</option>
+              <option value="limited_100">Limited: 100 UPCs ($525.00/yr)</option>
+              <option value="advanced_1000">Advanced: Up to 1,000 UPCs ($945/yr + $257.25 init)</option>
+            </select>
+            <p id="dispGs1TierDetail" class="text-[11px] text-slate-600 mt-1 leading-snug tabular-nums">
+              385 items maps to Advanced Prefix ($945.00/yr + $257.25 one-time activation).
+            </p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <label for="inputUpcAnnualOverride" class="text-slate-800">Annual UPC Fee ($/yr)</label>
+              <span id="dispUpcMonthlyRate" class="font-bold text-slate-900 tabular-nums">$78.75/mo</span>
+            </div>
+            <input
+              type="number"
+              id="inputUpcAnnualOverride"
+              min="0"
+              max="250000"
+              step="5"
+              value="945.00"
+              onchange="handleUpcAnnualOverride(this.value)"
+              class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <label class="flex items-center gap-2 mt-1.5 text-[11px] font-medium text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                id="chkIncludeActivationAmort"
+                onchange="toggleActivationAmort(this.checked)"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
+              />
+              <span>Amortize $257.25 Year-1 activation (+$21.44/mo)</span>
+            </label>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <label for="inputUpcLabelPerUnit" class="text-slate-800">UPC Sticker / Label ($/unit)</label>
+              <span id="dispUpcLabelPerUnit" class="font-bold text-slate-900 tabular-nums">$0.00</span>
+            </div>
+            <input
+              type="number"
+              id="inputUpcLabelPerUnit"
+              min="0"
+              max="50"
+              step="0.05"
+              value="0.00"
+              onchange="handleNumberInput('upcLabelCostPerUnit', this.value, 0, 50)"
+              class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+              Optional per-unit physical barcode sticker/label cost applied to each order in Variable Cost.
+            </p>
+          </div>
+        </div>
+
+        <div id="upcSummaryBanner" class="text-[11px] text-slate-700 bg-white/95 border border-indigo-100 rounded-lg px-3 py-2 tabular-nums leading-relaxed"></div>
+      </div>
+
+      <!-- 3. ALL 10 FIXED MONTHLY STACK ITEMS -->
+      <div id="sec-stack" class="pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900">
+              3. All 10 Fixed Monthly Stack Items ($ CAD/Month)
+            </h3>
+            <p class="text-[11px] text-slate-600">
+              Toggle any stack item on/off or edit its monthly cost; each includes why that starting figure is used.
+            </p>
+          </div>
+          <span id="dispFixedTotalBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums">
+            Fixed Total: $248.24/mo
+          </span>
+        </div>
+
+        <div id="fixedStackGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Active Live Formula Bar -->
+      <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-xs text-slate-800 tabular-nums leading-relaxed">
+        <span class="font-bold text-indigo-950">Active Live Formula: </span>
+        <span id="liveFormulaReadout"></span>
+      </div>
+    </section>
+
+    <!-- 3B. HOW AD CHARGES & ATTRIBUTION WORK -->
+    <section id="sec-ads" aria-label="How Ad Charges and Attribution Work" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+      <div class="pb-3 border-b border-slate-200">
+        <h2 class="text-sm sm:text-base font-bold text-slate-900">3B. How Ad Charges &amp; Attribution Work</h2>
+        <p class="text-xs text-slate-600 mt-0.5">
+          Exact CPC, CVR, ROAS, TACOS, and CPA formulas plus Featured Offer eligibility and Amazon Attribution credits.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-4 text-xs">
+        <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5 space-y-1.5">
+          <div class="font-bold text-slate-900">1. CPC, CVR &amp; CPA Formula</div>
+          <p class="text-slate-600 leading-relaxed">
+            <strong>Clicks</strong> = Ad Spend ÷ CPC<br />
+            <strong>Ad Orders</strong> = Clicks × Effective CVR<br />
+            <strong>CPA</strong> = Ad Spend ÷ Ad Orders (or CPC ÷ CVR).<br />
+            At $50/mo, $1.15 CPC, and 6.0% CVR: ~43.48 clicks → ~2.61 ad orders → <strong>$19.17 CPA</strong>.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5 space-y-1.5">
+          <div class="font-bold text-slate-900">2. ROAS vs. TACOS Formula</div>
+          <p class="text-slate-600 leading-relaxed">
+            <strong>ROAS</strong> = Ad-Attributed Revenue ÷ Ad Spend (measures direct ad return).<br />
+            <strong>TACOS</strong> = Ad Spend ÷ Total Store Revenue (organic + paid, showing true ad drag across the whole business).
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5 space-y-1.5">
+          <div class="font-bold text-slate-900">3. Featured Offer Ad Delivery</div>
+          <p class="text-slate-600 leading-relaxed">
+            Sponsored Products require an active, in-stock offer eligible for the <strong>Featured Offer (Buy Box)</strong>. Landed-price suppression or weak FBM metrics (ODR, VTR, LSR) throttle impressions and reduce effective CVR.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5 space-y-1.5">
+          <div class="font-bold text-slate-900">4. Amazon Attribution &amp; Referral Bonus</div>
+          <p class="text-slate-600 leading-relaxed">
+            Tagging links from your WooCommerce store, emails, or social posts tracks off-Amazon conversions. Eligible Brand Registry sellers earn a <strong>Brand Referral Bonus</strong> credit on qualifying referral sales.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3C. FEATURED OFFER (BUY BOX) & 100% FBM HEALTH MONITOR -->
+    <section id="sec-buybox" aria-label="Featured Offer and 100% FBM Health Monitor" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">
+              3C. Featured Offer (Buy Box) &amp; 100% FBM Health Monitor
+            </h2>
+            <span id="fbmTopStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              FBM Shipping (100% FBM / 0% FBA) • 100% Ad CVR
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Monitors Professional + New condition, landed-price suppression, ODR (&lt;1%), VTR (&gt;95%), LSR (&lt;4%), Pre-fulfillment cancel (&lt;2.5%), and handling/buffer accuracy—dynamically adjusting effective ad CVR.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums shrink-0">
+          <span class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 font-semibold text-slate-800">
+            Eff. Ad CVR: <strong id="fbmEffCvrReadout" class="text-indigo-700">6.00%</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 font-semibold text-slate-800">
+            Multiplier: <strong id="fbmMultReadout" class="text-slate-950">100%</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#faf9f6] border border-slate-200 rounded-xl p-3.5">
+            <div>
+              <label for="selSellerPlan" class="block text-xs font-semibold text-slate-800 mb-1">
+                Seller Plan &amp; Item Condition
+              </label>
+              <select
+                id="selSellerPlan"
+                onchange="updateFbmField('sellerPlan', this.value)"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg styled-select focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="pro_new" selected>Professional + New (Eligible)</option>
+                <option value="individual_new">Individual Plan (No Featured Offer)</option>
+                <option value="pro_used">Pro + Used/Refurbished (Separate Box)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="selSuppression" class="block text-xs font-semibold text-slate-800 mb-1">
+                Landed Price &amp; Suppression Check
+              </label>
+              <select
+                id="selSuppression"
+                onchange="updateFbmField('suppressionStatus', this.value)"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg styled-select focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="competitive" selected>Competitive Landed Price (Active)</option>
+                <option value="above_benchmark">Above Reference Price (Suppressed)</option>
+                <option value="undercut">Undercut on Shared ASIN</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                <label for="inpOdr" class="text-slate-800">ODR % (Target &lt; 1.0%)</label>
+                <span id="pillOdr" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">PASS</span>
+              </div>
+              <input
+                type="number"
+                id="inpOdr"
+                min="0"
+                max="100"
+                step="0.05"
+                value="0.35"
+                onchange="handleFbmNumber('odrPct', this.value, 0, 100)"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                <label for="inpVtr" class="text-slate-800">VTR % (Target &gt; 95.0%)</label>
+                <span id="pillVtr" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">PASS</span>
+              </div>
+              <input
+                type="number"
+                id="inpVtr"
+                min="0"
+                max="100"
+                step="0.5"
+                value="98.5"
+                onchange="handleFbmNumber('vtrPct', this.value, 0, 100)"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                <label for="inpLsr" class="text-slate-800">LSR % (Target &lt; 4.0%)</label>
+                <span id="pillLsr" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">PASS</span>
+              </div>
+              <input
+                type="number"
+                id="inpLsr"
+                min="0"
+                max="100"
+                step="0.1"
+                value="1.2"
+                onchange="handleFbmNumber('lsrPct', this.value, 0, 100)"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                <label for="inpCancel" class="text-slate-800">Cancel Rate % (Target &lt; 2.5%)</label>
+                <span id="pillCancel" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">PASS</span>
+              </div>
+              <input
+                type="number"
+                id="inpCancel"
+                min="0"
+                max="100"
+                step="0.1"
+                value="0.6"
+                onchange="handleFbmNumber('cancelRatePct', this.value, 0, 100)"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-medium text-slate-800 cursor-pointer">
+              <input
+                type="checkbox"
+                id="chkHandlingOk"
+                checked
+                onchange="updateFbmField('handlingTimeAccurate', this.checked)"
+                class="h-4 w-4 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
+              />
+              <span>Handling time matches FlagShip dispatch</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-medium text-slate-800 cursor-pointer">
+              <input
+                type="checkbox"
+                id="chkBufferOk"
+                checked
+                onchange="updateFbmField('lowStockBufferActive', this.checked)"
+                class="h-4 w-4 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
+              />
+              <span>Low-stock SP-API sync buffer enabled</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+              <span class="text-xs font-bold text-slate-900">Buy Box &amp; Metric Diagnostics</span>
+              <span id="fbmScorePill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 tabular-nums">
+                100% Healthy
+              </span>
+            </div>
+            <ul id="fbmDiagnosticList" class="mt-2.5 space-y-1.5 text-xs"></ul>
+          </div>
+          <p id="fbmImpactSummary" class="mt-3 pt-2.5 border-t border-slate-200 text-[11px] text-slate-600 leading-relaxed tabular-nums">
+            All FBM Buy Box targets are passing with competitive landed pricing.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STABILIZED CHART.JS CHARTS (Fixed-Height Shells, Animation Disabled = Zero Mobile Twitching) -->
+    <section id="sec-charts" aria-label="Ad Spend Scaling and Per-Order Unit Economics Charts" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">4A. Monthly Ad Spend Scaling Curve (CAD)</h2>
+            <p class="text-xs text-slate-600">Monthly revenue, total cost, and net profit from $0 to $2,500+ ad spend.</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 tabular-nums shrink-0">
+            $0 – $2,500+
+          </span>
+        </div>
+        <div class="chart-shell">
+          <canvas id="scalingChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">4B. Per-Unit Economics Breakdown (CAD)</h2>
+            <p class="text-xs text-slate-600">Order gross split across COGS, FBM shipping/gateway, FBA unit/storage, and net profit.</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums shrink-0">
+            Per Order
+          </span>
+        </div>
+        <div class="chart-shell">
+          <canvas id="unitChartCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TRADEMARKED BRAND VS. UNBRANDED PARTNERSHIP IMPACT -->
+    <section id="sec-partnership" aria-label="Trademark vs Unbranded Partnership Impact" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">
+            5. Trademarked Brand vs. Unbranded (No Trademark) — Partnership Impact
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            How choosing not to trademark in favour of selling unbranded building block sets affects Brand Registry, price erosion, and partner equity.
+          </p>
+        </div>
+        <span id="brandModePill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 self-start sm:self-auto">
+          Active: Trademarked Brand
+        </span>
+      </div>
+
+      <div id="partnershipPresetNote" class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5 space-y-3">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <label for="sliderErosion" class="text-slate-800">Unbranded Price Erosion (%)</label>
+              <span id="dispErosionPct" class="font-bold text-rose-700 tabular-nums">12%</span>
+            </div>
+            <input
+              type="range"
+              id="sliderErosion"
+              min="0"
+              max="50"
+              step="1"
+              value="12"
+              oninput="handleNumberInput('unbrandedPriceErosionPct', this.value, 0, 80)"
+              class="w-full styled-range my-1.5"
+            />
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Simulates price undercutting on generic/unbranded building block listings when no trademark protection exists.
+            </p>
+          </div>
+          <div id="brandPriceImpactBox" class="rounded-lg bg-white border border-slate-200 p-2.5 text-xs tabular-nums"></div>
+        </div>
+
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5">
+            <div class="font-bold text-slate-900">Brand Registry, Referral Bonus &amp; Ad Formats</div>
+            <p class="text-slate-600 mt-1 leading-relaxed">
+              Without a pending or registered CIPO trademark (~$450 CAD filing), you cannot enroll in <strong>Amazon Brand Registry</strong>—giving up A+ Content, Brand Stores, Sponsored Brands, and Brand Referral Bonus credits.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5">
+            <div class="font-bold text-slate-900">Buy Box Hijackers &amp; Margin Compression</div>
+            <p class="text-slate-600 mt-1 leading-relaxed">
+              Unbranded building block listings are vulnerable to competing sellers jumping on the same ASIN and undercutting your landed price, squeezing unit profit while COGS and FlagShip shipping stay fixed.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5">
+            <div class="font-bold text-slate-900">CIPO Trademark vs. GTIN Exemption</div>
+            <p class="text-slate-600 mt-1 leading-relaxed">
+              Generic/unbranded or qualifying bundled sets can apply for a <strong>GTIN exemption</strong> ($0 barcode cost instead of GS1 Canada tiers), but unbranded listings carry weak brand moat.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5">
+            <div class="font-bold text-slate-900">Partnership Goodwill, Exit &amp; Alignment</div>
+            <p class="text-slate-600 mt-1 leading-relaxed">
+              Selling unbranded items leaves little defensible brand goodwill to value or divide if a partner exits or winds down—making written rules on IP ownership, profit splits, cash draws, and SKU control essential.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 & 7. ACRONYMS GLOSSARY (CLICKABLE JUMP LINKS) & SHARED HOSTING VS. MANAGED/VPS CALLOUT -->
+    <section id="sec-glossary" aria-label="Acronyms Glossary and Shared Hosting vs Alternatives" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">
+            6. Acronyms Glossary &amp; Shared Hosting vs. Managed / VPS
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Tap any glossary card to jump directly to that control, formula, or chart in the model.
+          </p>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
+          Verdict: Start Shared (~$5/mo) • Upgrade on Traffic/Sync Load
+        </span>
+      </div>
+
+      <!-- 7. Clear Hosting Callout -->
+      <div id="hosting-comparison" class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="space-y-1 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-700 text-white">
+              7. Hosting Verdict
+            </span>
+            <span class="font-bold text-slate-900">
+              Start on Shared Hosting (~$5/mo) while running 100% FBM (you ship) with light WooCommerce storefront traffic.
+            </span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">
+            <strong>Upgrade to Managed WooCommerce (~$25+/mo) or VPS/Cloud</strong> once direct web checkout traffic scales, SP-API/plugin sync or backups slow down, or page speed affects conversion. Always pair WordPress with a <strong>CDN</strong> and <strong>3-2-1 off-site backups</strong>.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 shrink-0 text-[11px] font-semibold">
+          <a href="#sec-stack" data-jump-link data-from-glossary class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-900 hover:bg-emerald-100">Shared: ~$5/mo →</a>
+          <a href="#sec-stack" data-jump-link data-from-glossary class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-indigo-50">Managed WP: ~$25+/mo →</a>
+          <a href="#sec-stack" data-jump-link data-from-glossary class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-indigo-50">VPS / Cloud: Scale →</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl border border-emerald-200 bg-[#faf9f6] p-3.5 space-y-1">
+          <div class="font-bold text-slate-900">Shared Hosting (~$5/mo)</div>
+          <p class="text-slate-600 leading-relaxed">
+            Lowest fixed overhead and sufficient for initial 100% FBM operations and low direct WooCommerce traffic, though CPU/RAM are shared with neighbouring sites.
+          </p>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-[#faf9f6] p-3.5 space-y-1">
+          <div class="font-bold text-slate-900">Managed WooCommerce (~$25+/mo)</div>
+          <p class="text-slate-600 leading-relaxed">
+            Tuned PHP/object caching, staging, and stronger uptime as direct web storefront checkouts and SP-API sync jobs increase.
+          </p>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-[#faf9f6] p-3.5 space-y-1">
+          <div class="font-bold text-slate-900">VPS / Cloud Hosting</div>
+          <p class="text-slate-600 leading-relaxed">
+            Dedicated virtual compute or autoscaling cloud containers for heavy catalog syncs, flash traffic spikes, or custom fulfillment automation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Clickable Glossary Jump-to-Section Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+        <a href="#var-fbm-split" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">FBM vs. FBA (Shipping Only)</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">FBM = Merchant/you handle picking, packing &amp; shipping (FlagShip); FBA = Amazon handles picking, packing &amp; shipping.</p>
+        </a>
+
+        <a href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">SP-API</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Selling Partner API — syncs WooCommerce inventory buffers, listings, and FlagShip tracking with Amazon.</p>
+        </a>
+
+        <a href="#var-upc" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">GTIN / GS1 UPC / CIPO</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Global Trade Item Number, GS1 Canada tiers (default 385 items), GTIN exemption, and CIPO trademarks.</p>
+        </a>
+
+        <a href="#var-cogs" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">COGS &amp; Markup / GM</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Cost of Goods Sold ($15.00), Markup on COGS (300% = $60.00 price), and Gross Margin % (75.0% before fees/ads).</p>
+        </a>
+
+        <a href="#sec-ads" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">CPC / CVR / ROAS / TACOS / CPA</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Cost Per Click, Conversion Rate, Return on Ad Spend, Total Ad Cost of Sale, and Cost Per Acquisition.</p>
+        </a>
+
+        <a href="#sec-buybox" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">ODR / VTR / LSR</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Order Defect Rate (&lt;1%), Valid Tracking Rate (&gt;95%), and Late Shipment Rate (&lt;4%) on FBM shipments.</p>
+        </a>
+
+        <a href="#sec-actions" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">PIPEDA / CASL / GST/HST / ITC</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Canadian privacy law, anti-spam email rules, sales tax, and Input Tax Credits on business GST/HST paid.</p>
+        </a>
+
+        <a href="#sec-stack" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">CDN / SSL / VPS / OMS</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Content Delivery Network, TLS encryption certificate, Virtual Private Server, and Order Management System.</p>
+        </a>
+
+        <a href="#sec-charts" data-jump-link data-from-glossary class="block rounded-xl border border-slate-200 bg-[#faf9f6] hover:border-indigo-300 hover:bg-indigo-50/50 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-indigo-900">Scaling &amp; Unit Economics</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Jump →</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">Visualizes ad spend scaling from $0 to $2,500+ and per-order net contribution across FBM vs. FBA.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- 8. REQUIREMENT & RECOMMENDED ACTIONS CHECKLIST (Safe Try/Catch Storage) -->
+    <section id="sec-actions" aria-label="Requirement and Recommended Actions Checklist" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">8. Requirement &amp; Recommended Actions Checklist</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Track execution across 100% FBM FlagShip dispatch, GS1 UPC barcode setup, Buy Box health, pricing/ads, IP/trademark, partnership terms, compliance, insurance, and backups.
+          </p>
+        </div>
+        <span id="actionsProgressBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 tabular-nums self-start sm:self-auto">
+          0 / 10 Completed
+        </span>
+      </div>
+
+      <div id="recommendedActionsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Return Helpers (Hidden at top of page; passive rAF-gated scroll listener prevents mobile jitter) -->
+  <div id="floatingNavWrap" class="hidden fixed bottom-4 right-4 z-40 flex flex-wrap items-center justify-end gap-2">
+    <a
+      href="#sec-glossary"
+      id="btnBackToGlossary"
+      class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-lg border border-indigo-500 hover:bg-indigo-700"
+    >
+      <span>↑ Back to Glossary</span>
+    </a>
+    <a
+      href="#top-topics"
+      id="btnBackToTopics"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 text-white shadow-lg border border-slate-700 hover:bg-slate-800"
+    >
+      <span>↑ Topics</span>
+    </a>
+  </div>
+
+  <script>
+    /**
+     * Safe storage wrapper: In shared/public Gemini Canvas iframes or private mobile webviews,
+     * localStorage can throw SecurityError. Wrapping in try/catch guarantees zero crashes.
+     */
+    const STORAGE_KEY = 'bbt_amazon_projections_checklist_v1';
+
+    function safeReadCompletedActions() {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        }
+      } catch (_err) {
+        // Sandboxed iframe or private mode — fall back cleanly to in-memory state
+      }
+      return {};
+    }
+
+    function safeWriteCompletedActions(map) {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+        }
+      } catch (_err) {
+        // Ignore storage restrictions in embedded mobile previews
+      }
+    }
+
+    /**
+     * GS1 Canada reference tiers (CAD):
+     * - 1 barcode (Individual): $26.25/yr
+     * - 10 barcodes (Basic): $157.50/yr
+     * - 100 barcodes (Limited): $525.00/yr
+     * - >100 up to 1,000 barcodes (Advanced prefix): $945.00/yr + $257.25 one-time activation fee
+     */
+    const GS1_TIERS = {
+      individual_1: {
+        key: 'individual_1',
+        label: 'Individual (1 UPC)',
+        annualFee: 26.25,
+        activationFee: 0,
+        capacity: 1
+      },
+      basic_10: {
+        key: 'basic_10',
+        label: 'Basic (10 UPCs)',
+        annualFee: 157.50,
+        activationFee: 0,
+        capacity: 10
+      },
+      limited_100: {
+        key: 'limited_100',
+        label: 'Limited (100 UPCs)',
+        annualFee: 525.00,
+        activationFee: 0,
+        capacity: 100
+      },
+      advanced_1000: {
+        key: 'advanced_1000',
+        label: 'Advanced (>100–1,000 UPCs)',
+        annualFee: 945.00,
+        activationFee: 257.25,
+        capacity: 1000
+      }
+    };
+
+    function getAutoGs1TierKeyForCount(itemCount) {
+      const count = Math.max(1, Math.round(Number(itemCount) || 1));
+      if (count <= 1) return 'individual_1';
+      if (count <= 10) return 'basic_10';
+      if (count <= 100) return 'limited_100';
+      return 'advanced_1000';
+    }
+
+    function resolveGs1TierInfo(upcCount, tierOverride) {
+      const autoKey = getAutoGs1TierKeyForCount(upcCount);
+      const selectedKey = tierOverride && tierOverride !== 'auto' && GS1_TIERS[tierOverride]
+        ? tierOverride
+        : autoKey;
+      const tier = GS1_TIERS[selectedKey] || GS1_TIERS.advanced_1000;
+      const coversCount = upcCount <= tier.capacity;
+      return {
+        ...tier,
+        autoKey,
+        isAuto: !tierOverride || tierOverride === 'auto',
+        coversCount
+      };
+    }
+
+    /**
+     * Default state configured for Canadian building block sets:
+     * - Shipping ownership: 100% FBM (you pick, pack & ship via FlagShip) / 0% FBA (Amazon picks, packs & ships)
+     * - UPC / GTIN: GS1 Registry mode with 385 items (Advanced tier = $945.00/yr = $78.75/mo)
+     * - Unit COGS: $15.00 CAD, Markup: 300% ($60.00 item price; 75.0% gross margin)
+     * - Shipping charged: $9.99 CAD ($69.99 gross order value); FlagShip courier: $11.50; Mailer box: $1.35
+     * - Separate FBA per-unit fulfillment: $4.75/unit & monthly warehouse storage: $28.00/mo (active when FBA % > 0)
+     * - Monthly Ad Spend: $50.00 CAD, CPC: $1.15, Ad CVR: 6.0%, Organic Orders: 25/mo
+     */
+    const DEFAULT_STATE = {
+      brandStrategy: 'trademarked',
+      unbrandedPriceErosionPct: 12,
+      pricingBasis: 'markup',
+      unitCogs: 15.00,
+      markupPct: 300,
+      shippingCharged: 9.99,
+      courierCost: 11.50,
+      packagingCost: 1.35,
+      fbaFulfillmentPerUnit: 4.75,
+      monthlyWarehouseStorage: 28.00,
+      amazonSharePct: 0,
+      gatewayPct: 2.9,
+      gatewayFixed: 0.30,
+      upcMode: 'gs1',
+      upcCount: 385,
+      gs1TierOverride: 'auto',
+      upcCustomAnnualCost: 945.00,
+      includeActivationAmort: false,
+      upcLabelCostPerUnit: 0.00,
+      monthlyAdSpend: 50.00,
+      cpc: 1.15,
+      convRatePct: 6.0,
+      organicOrders: 25,
+      fixedItems: [
+        { id: 'hosting', name: 'WooCommerce Store Hosting', amount: 5.00, enabled: true, why: 'Starter shared hosting baseline ($5/mo; managed ~$25/mo) for your WooCommerce storefront.' },
+        { id: 'domain_ssl', name: 'Domain + SSL', amount: 2.00, enabled: true, why: 'Amortized monthly domain registration and TLS certificate.' },
+        { id: 'sync_plugin', name: 'Amazon Sync Plugin (SP-API)', amount: 15.00, enabled: true, why: 'WordPress-to-Amazon catalog, inventory buffer, and FBM tracking sync plugin.' },
+        { id: 'seller_pro', name: 'Amazon Professional Seller', amount: 29.99, enabled: true, why: 'Required for Featured Offer eligibility, Sponsored Ads, and FBM shipping templates.' },
+        { id: 'email_tool', name: 'Email Marketing Tool', amount: 15.00, enabled: true, why: 'Supports CASL-compliant list building and repeat customer retention.' },
+        { id: 'bookkeeping', name: 'Bookkeeping Software', amount: 15.00, enabled: true, why: 'Tracks storefront & marketplace payouts, FlagShip shipping, GST ITCs, and partner splits.' },
+        { id: 'backups_cdn', name: 'Backups, CDN & Misc', amount: 5.00, enabled: true, why: 'Covers 3-2-1 off-site backup storage and CDN/misc site overhead.' },
+        { id: 'liability_ins', name: 'Commercial Liability Ins.', amount: 45.00, enabled: true, why: 'Covers product and parcel shipping liability on building block sets.' },
+        { id: 'tm_amort', name: 'CIPO Trademark Amortization', amount: 37.50, enabled: true, why: '~$450 CAD CIPO trademark filing amortized over 12 months.' },
+        { id: 'cs_share', name: 'Shared Customer Service Share', amount: 0.00, enabled: false, why: 'Off at $0 baseline; toggle on to allocate shared $25/hr CS support hours.' }
+      ],
+      completedActions: safeReadCompletedActions()
+    };
+
+    const DEFAULT_FBM_HEALTH = {
+      sellerPlan: 'pro_new',
+      suppressionStatus: 'competitive',
+      odrPct: 0.35,
+      vtrPct: 98.5,
+      lsrPct: 1.2,
+      cancelRatePct: 0.6,
+      handlingTimeAccurate: true,
+      lowStockBufferActive: true
+    };
+
+    const RECOMMENDED_ACTIONS = [
+      { id: 'act_flagship', title: 'Configure FlagShip Canadian courier presets & box dimensions', detail: 'Lock in discounted parcel rates (~$11.50) and pre-set carton sizes for building block sets.' },
+      { id: 'act_gs1_upc', title: 'Verify GS1 Canada barcode coverage for all 385 active items', detail: 'Confirm prefix assignment across your 385 SKUs or audit GTIN exemptions where eligible.' },
+      { id: 'act_spapi', title: 'Connect WooCommerce ↔ Amazon SP-API with low-stock buffer', detail: 'Keep a 2–3 unit safety buffer so simultaneous orders never trigger pre-fulfillment cancellations (>2.5%).' },
+      { id: 'act_fbm_metrics', title: 'Maintain FBM Buy Box guardrails (ODR < 1%, VTR > 95%, LSR < 4%)', detail: 'Upload valid carrier tracking on every FlagShip dispatch within your handling window.' },
+      { id: 'act_landed_price', title: 'Verify landed price ($60.00 + $9.99) avoids reference-price suppression', detail: 'Ensure total item + shipping stays competitive so Sponsored Products and Featured Offer stay active.' },
+      { id: 'act_ads_test', title: 'Run $50/mo starter Sponsored Products test on exact/phrase keywords', detail: 'Measure real CPC (~$1.15) and CVR (~6.0%) before scaling toward $250–$2,500/mo.' },
+      { id: 'act_trademark', title: 'File CIPO trademark (~$450 CAD) for Amazon Brand Registry', detail: 'Protect brand equity, unlock Brand Referral Bonus credits, and deter Buy Box hijackers.' },
+      { id: 'act_partnership', title: 'Sign written partnership agreement on IP, profit splits & draws', detail: 'Document SKU ownership, FBM packing workload split, capital contributions, and exit buyout terms.' },
+      { id: 'act_compliance', title: 'Confirm GST/HST registration, ITC tracking, PIPEDA & CASL compliance', detail: 'Track Input Tax Credits on FlagShip shipping, GS1 fees, COGS, and software while staying compliant.' },
+      { id: 'act_backups_ins', title: 'Verify commercial liability insurance & 3-2-1 off-site WordPress backups', detail: 'Confirm building-block toy/collectible liability coverage and automated off-site backups + CDN.' }
+    ];
+
+    const PRESET_PROFILES = {
+      baseline: {
+        label: 'Baseline ($50 Ads)',
+        badgeClass: 'bg-indigo-100 text-indigo-900',
+        title: 'Starter FBM Baseline ($50/mo Ads • 100% FBM You Ship / 0% FBA • 385 GS1 Items)',
+        description: 'Balanced starter setup on $15.00 COGS with 300% markup ($60.00 item price + $9.99 shipping), $50.00/mo ad spend, 100% FBM (you pick, pack & ship via FlagShip) / 0% FBA (Amazon ships), GS1 Registry for 385 items ($78.75/mo), and healthy FBM Featured Offer metrics.',
+        rationales: [
+          { k: '300% Markup ($60.00)', v: '75.0% gross margin on item price before shipping, gateway fees, and ads.' },
+          { k: '$50.00/mo Ads', v: '~43.5 clicks @ $1.15 CPC × 6.0% CVR ≈ 2.61 ad orders + 25 organic = ~27.6 orders.' },
+          { k: '100% FBM / 0% FBA', v: 'You pick, pack & ship via FlagShip (100% FBM); $0 FBA unit or warehouse storage fees.' },
+          { k: '385 GS1 Items ($78.75/mo)', v: 'GS1 Canada Advanced tier ($945/yr ÷ 12) for 385 items; healthy FBM Buy Box metrics.' }
+        ],
+        partnershipNote: 'Baseline keeps trademarked brand protection active at 100% FBM (you ship) / 0% FBA with GS1 coverage for 385 items so partners retain shipping control and catalog integrity.'
+      },
+      max_margin: {
+        label: 'Max Margin (Realistic)',
+        badgeClass: 'bg-emerald-100 text-emerald-900',
+        title: 'Max Margin (Realistic) — High Net Profit Margin % & Zero Paid Ad Drag',
+        description: 'Maximizes realistic net margin % by pairing a trademarked 350% markup ($67.50 price) with $0/mo ad drag, 35 organic orders/mo, 100% FBM (you ship) / 0% FBA, and lean overhead.',
+        rationales: [
+          { k: '350% Markup ($67.50)', v: '77.8% gross margin ceiling realistic for differentiated building block sets.' },
+          { k: '$0 Ad Spend Drag', v: 'Eliminates paid CPA drag while capturing high-intent organic storefront orders.' },
+          { k: '100% FBM / 0% FBA', v: 'Keeps 100% of shipping under merchant control (FBM) with $0 FBA fulfillment & storage fees.' },
+          { k: 'Strong FBM Health', v: 'ODR 0.40%, VTR 99.0%, LSR 1.2%, Cancel 0.5% protect Featured Offer rank.' }
+        ],
+        partnershipNote: 'Max Margin relies on Trademarked Brand mode (0% price erosion) and 100% FBM (you ship) / 0% FBA so partners protect unit margin without FBA fulfillment or monthly storage fees.'
+      },
+      max_revenue: {
+        label: 'Max Revenue (Realistic)',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        title: 'Max Revenue (Realistic) — Scaled Ad Spend ($2,500/mo) & 80% FBM / 20% FBA Shipping',
+        description: 'Maximizes realistic monthly gross revenue by scaling paid ads to $2,500/mo ($1.25 CPC, 5.5% CVR), pricing at 260% markup ($54.00) with 60 organic orders/mo, and splitting shipping 80% FBM (you ship) / 20% FBA (Amazon ships).',
+        rationales: [
+          { k: '$2,500/mo Paid Ads', v: '2,000 clicks × 5.5% CVR = 110 ad orders + 60 organic = 170 monthly orders.' },
+          { k: '260% Markup ($54.00)', v: 'Sharpens price competitiveness to lift conversion rate at higher volume.' },
+          { k: '80% FBM / 20% FBA', v: 'You ship 80% via FBM while Amazon ships 20% via FBA ($4.75/unit + $36/mo storage).' },
+          { k: 'Scale FBM Metrics', v: 'ODR 0.60%, VTR 98.0%, LSR 1.8%, Cancel 0.8% keep Buy Box eligible at scale.' }
+        ],
+        partnershipNote: 'Max Revenue pairs Trademarked Brand mode with 80% FBM / 20% FBA shipping reach, helping partners scale volume while budgeting separate FBA unit fulfillment and monthly storage.'
+      },
+      custom: {
+        label: 'Custom',
+        badgeClass: 'bg-slate-200 text-slate-900',
+        title: 'Custom Variable Configuration',
+        description: 'One or more variables have been manually adjusted beyond the saved Baseline, Max Margin (Realistic), or Max Revenue (Realistic) presets.',
+        rationales: [
+          { k: 'Live Recalculation', v: 'Every KPI, chart, Buy Box multiplier, and checklist item updates from your inputs.' },
+          { k: 'One-Click Presets', v: 'Switch back to Baseline ($50 Ads), Max Margin (Realistic), or Max Revenue (Realistic) anytime.' },
+          { k: 'FBM vs. FBA Shipping', v: 'FBM = you pick, pack & ship; FBA = Amazon picks, packs & ships (separate from storefront).' },
+          { k: 'FBM Guardrails', v: 'Keep ODR < 1%, VTR > 95%, LSR < 4%, and Cancel < 2.5% to protect ad/Buy Box CVR.' }
+        ],
+        partnershipNote: 'Custom mode: verify how your FBM (you ship) vs. FBA (Amazon ships) mix, GS1 UPC count, and brand mode align with partner capital and workload.'
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let fbmHealth = JSON.parse(JSON.stringify(DEFAULT_FBM_HEALTH));
+    let activePreset = 'baseline';
+    let scalingChartInstance = null;
+    let unitChartInstance = null;
+
+    function formatCAD(val) {
+      const num = Number.isFinite(val) ? val : 0;
+      const sign = num < 0 ? '-' : '';
+      return sign + '$' + Math.abs(num).toLocaleString('en-CA', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showStatusBanner(msg) {
+      const el = document.getElementById('statusBanner');
+      const txt = document.getElementById('statusBannerText');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideStatusBanner() {
+      const el = document.getElementById('statusBanner');
+      if (el) el.classList.add('hidden');
+    }
+
+    function evaluateFbmHealth() {
+      const notes = [];
+      let multiplier = 1.0;
+
+      const planEligible = fbmHealth.sellerPlan === 'pro_new';
+      if (!planEligible) {
+        multiplier *= fbmHealth.sellerPlan === 'individual_new' ? 0.25 : 0.65;
+        notes.push(
+          fbmHealth.sellerPlan === 'individual_new'
+            ? 'Individual plan is ineligible for primary Featured Offer.'
+            : 'Used/Refurbished condition competes in a secondary offer box.'
+        );
+      }
+
+      const priceCompetitive = fbmHealth.suppressionStatus === 'competitive';
+      if (!priceCompetitive) {
+        multiplier *= fbmHealth.suppressionStatus === 'above_benchmark' ? 0.30 : 0.60;
+        notes.push(
+          fbmHealth.suppressionStatus === 'above_benchmark'
+            ? 'Landed price exceeds reference benchmark (Featured Offer suppressed).'
+            : 'Competitor undercuts landed price on shared ASIN.'
+        );
+      }
+
+      const odrPass = fbmHealth.odrPct < 1.0;
+      if (!odrPass) {
+        multiplier *= 0.65;
+        notes.push(`ODR (${fbmHealth.odrPct.toFixed(2)}%) exceeds 1.0% threshold.`);
+      }
+
+      const vtrPass = fbmHealth.vtrPct > 95.0;
+      if (!vtrPass) {
+        multiplier *= 0.80;
+        notes.push(`VTR (${fbmHealth.vtrPct.toFixed(1)}%) is below 95.0% target.`);
+      }
+
+      const lsrPass = fbmHealth.lsrPct < 4.0;
+      if (!lsrPass) {
+        multiplier *= 0.80;
+        notes.push(`LSR (${fbmHealth.lsrPct.toFixed(1)}%) exceeds 4.0% threshold.`);
+      }
+
+      const cancelPass = fbmHealth.cancelRatePct < 2.5;
+      if (!cancelPass) {
+        multiplier *= 0.80;
+        notes.push(`Pre-fulfillment cancel rate (${fbmHealth.cancelRatePct.toFixed(1)}%) exceeds 2.5%.`);
+      }
+
+      if (!fbmHealth.handlingTimeAccurate) {
+        multiplier *= 0.90;
+        notes.push('Handling time mismatch risks late-dispatch penalties.');
+      }
+
+      if (!fbmHealth.lowStockBufferActive) {
+        multiplier *= 0.92;
+        notes.push('No SP-API low-stock sync buffer increases stockout cancel risk.');
+      }
+
+      multiplier = Math.max(0.05, Math.min(1.0, multiplier));
+      const allPassing =
+        planEligible &&
+        priceCompetitive &&
+        odrPass &&
+        vtrPass &&
+        lsrPass &&
+        cancelPass &&
+        fbmHealth.handlingTimeAccurate &&
+        fbmHealth.lowStockBufferActive;
+
+      return {
+        multiplier,
+        allPassing,
+        planEligible,
+        priceCompetitive,
+        odrPass,
+        vtrPass,
+        lsrPass,
+        cancelPass,
+        notes
+      };
+    }
+
+    function computeUpcEconomics() {
+      const upcCount = Math.max(1, Math.round(Number(state.upcCount) || 385));
+      const upcMode = state.upcMode || 'gs1';
+      const tierInfo = resolveGs1TierInfo(upcCount, state.gs1TierOverride);
+
+      let annualFee = 0;
+      let activationFee = 0;
+      let modeLabel = 'GS1 Registry';
+
+      if (upcMode === 'exempt') {
+        annualFee = 0;
+        activationFee = 0;
+        modeLabel = 'GTIN Exemption ($0)';
+      } else if (upcMode === 'custom') {
+        annualFee = Math.max(0, Number(state.upcCustomAnnualCost) || 0);
+        activationFee = state.includeActivationAmort ? Math.max(0, tierInfo.activationFee) : 0;
+        modeLabel = 'Custom Annual ($)';
+      } else {
+        annualFee = tierInfo.annualFee;
+        activationFee = state.includeActivationAmort ? tierInfo.activationFee : 0;
+        modeLabel = `GS1 ${tierInfo.label}`;
+      }
+
+      const amortActivationMonthly = activationFee / 12;
+      const upcMonthlyCost = annualFee / 12 + amortActivationMonthly;
+      const upcCostPerItemMonthly = upcCount > 0 ? upcMonthlyCost / upcCount : 0;
+      const upcLabelCostPerUnit = upcMode === 'exempt' ? 0 : Math.max(0, Number(state.upcLabelCostPerUnit) || 0);
+
+      return {
+        upcCount,
+        upcMode,
+        modeLabel,
+        tierInfo,
+        annualFee,
+        activationFee,
+        amortActivationMonthly,
+        upcMonthlyCost,
+        upcCostPerItemMonthly,
+        upcLabelCostPerUnit
+      };
+    }
+
+    function computeModel(overrideAdSpend) {
+      const adSpend = overrideAdSpend !== undefined ? Math.max(0, overrideAdSpend) : Math.max(0, state.monthlyAdSpend);
+      const cogs = Math.max(0.01, state.unitCogs);
+      const markupPct = Math.max(0, state.markupPct);
+      const baseRetailPrice = cogs * (1 + markupPct / 100);
+      const isUnbranded = state.brandStrategy === 'unbranded';
+      const erosionPct = isUnbranded ? Math.min(80, Math.max(0, state.unbrandedPriceErosionPct)) : 0;
+      const retailPrice = baseRetailPrice * (1 - erosionPct / 100);
+      const grossMarginPct = retailPrice > 0 ? ((retailPrice - cogs) / retailPrice) * 100 : 0;
+
+      const shippingCharged = Math.max(0, state.shippingCharged);
+      const orderGrossProceeds = retailPrice + shippingCharged;
+
+      const courierCost = Math.max(0, state.courierCost);
+      const packagingCost = Math.max(0, state.packagingCost);
+      const fbaFulfillmentPerUnit = Math.max(0, state.fbaFulfillmentPerUnit);
+      const monthlyWarehouseStorage = Math.max(0, state.monthlyWarehouseStorage);
+
+      const upc = computeUpcEconomics();
+
+      // FBA vs. FBM strictly defines who ships:
+      // fbaShare = Amazon picks, packs & ships (FBA); fbmShare = Merchant/you pick, pack & ship (FBM via FlagShip)
+      const fbaShare = Math.min(1, Math.max(0, state.amazonSharePct / 100));
+      const fbmShare = 1 - fbaShare;
+
+      const cpc = Math.max(0.01, state.cpc);
+      const rawConvRate = Math.min(1, Math.max(0, state.convRatePct / 100));
+      const fbm = evaluateFbmHealth();
+      const effectiveConvRate = rawConvRate * fbm.multiplier;
+
+      const organicOrders = Math.max(0, state.organicOrders);
+      const adClicks = adSpend > 0 ? adSpend / cpc : 0;
+      const adOrders = adClicks * effectiveConvRate;
+      const totalOrders = organicOrders + adOrders;
+
+      const totalRevenue = totalOrders * orderGrossProceeds;
+      const adRevenue = adOrders * orderGrossProceeds;
+
+      // FBA fees split into per-unit pick/pack/shipping (+ 15% referral) vs. monthly warehouse storage
+      const fbaReferralFee = Math.max(0.40, 0.15 * orderGrossProceeds);
+      const fbaUnitFeePerOrder = fbaReferralFee + fbaFulfillmentPerUnit;
+      const activeMonthlyWarehouseStorage = fbaShare > 0 ? monthlyWarehouseStorage : 0;
+      const warehouseStoragePerOrder = totalOrders > 0 ? activeMonthlyWarehouseStorage / totalOrders : 0;
+
+      // FBM shipping fulfillment + WooCommerce payment gateway fee
+      const wooGatewayFee = (state.gatewayPct / 100) * orderGrossProceeds + state.gatewayFixed;
+      const fbmFulfillmentAndGateway = courierCost + packagingCost + wooGatewayFee;
+
+      const blendedChannelCostPerOrder =
+        fbaShare * fbaUnitFeePerOrder +
+        fbmShare * fbmFulfillmentAndGateway +
+        warehouseStoragePerOrder +
+        upc.upcLabelCostPerUnit;
+
+      const variableCostPerOrder = cogs + blendedChannelCostPerOrder;
+      const blendedContributionPerOrder = orderGrossProceeds - variableCostPerOrder;
+
+      const baseFixedMonthlyCost = state.fixedItems.reduce((sum, item) => (
+        item.enabled ? sum + Math.max(0, Number(item.amount) || 0) : sum
+      ), 0);
+      const fixedMonthlyCost = baseFixedMonthlyCost + upc.upcMonthlyCost;
+
+      const totalVariableCost = totalOrders * variableCostPerOrder;
+      const totalMonthlyCost = fixedMonthlyCost + totalVariableCost + adSpend;
+      const netProfit = totalRevenue - totalMonthlyCost;
+      const netMarginPct = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+      const roas = adSpend > 0 ? adRevenue / adSpend : 0;
+      const tacosPct = totalRevenue > 0 ? (adSpend / totalRevenue) * 100 : 0;
+      const cpa = adOrders > 0 ? adSpend / adOrders : 0;
+
+      return {
+        adSpend,
+        cogs,
+        markupPct,
+        grossMarginPct,
+        baseRetailPrice,
+        retailPrice,
+        shippingCharged,
+        orderGrossProceeds,
+        courierCost,
+        packagingCost,
+        fbaFulfillmentPerUnit,
+        monthlyWarehouseStorage,
+        activeMonthlyWarehouseStorage,
+        warehouseStoragePerOrder,
+        upc,
+        fbaShare,
+        fbmShare,
+        cpc,
+        rawConvRate,
+        effectiveConvRate,
+        organicOrders,
+        adClicks,
+        adOrders,
+        totalOrders,
+        totalRevenue,
+        adRevenue,
+        fbaReferralFee,
+        fbaUnitFeePerOrder,
+        wooGatewayFee,
+        fbmFulfillmentAndGateway,
+        blendedChannelCostPerOrder,
+        variableCostPerOrder,
+        blendedContributionPerOrder,
+        baseFixedMonthlyCost,
+        fixedMonthlyCost,
+        totalVariableCost,
+        totalMonthlyCost,
+        netProfit,
+        netMarginPct,
+        roas,
+        tacosPct,
+        cpa,
+        isUnbranded,
+        erosionPct,
+        fbm
+      };
+    }
+
+    function setUpcMode(mode) {
+      if (mode !== 'gs1' && mode !== 'exempt' && mode !== 'custom') return;
+      state.upcMode = mode;
+      if (mode === 'custom') {
+        const tierInfo = resolveGs1TierInfo(state.upcCount, state.gs1TierOverride);
+        if (!Number.isFinite(state.upcCustomAnnualCost) || state.upcCustomAnnualCost <= 0) {
+          state.upcCustomAnnualCost = tierInfo.annualFee;
+        }
+      }
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function handleUpcCountInput(rawValue) {
+      const parsed = parseInt(rawValue, 10);
+      if (!Number.isFinite(parsed)) {
+        showStatusBanner('Please enter a valid number of items/barcodes (1 or more).');
+        renderAll();
+        return;
+      }
+      const clamped = Math.min(10000, Math.max(1, parsed));
+      state.upcCount = clamped;
+      if (state.upcMode === 'gs1') {
+        const tierInfo = resolveGs1TierInfo(clamped, state.gs1TierOverride);
+        state.upcCustomAnnualCost = tierInfo.annualFee;
+      }
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function setQuickUpcCount(count) {
+      state.upcCount = Math.min(10000, Math.max(1, count));
+      if (state.upcMode === 'exempt') {
+        state.upcMode = 'gs1';
+      }
+      if (state.upcMode === 'gs1') {
+        const tierInfo = resolveGs1TierInfo(state.upcCount, state.gs1TierOverride);
+        state.upcCustomAnnualCost = tierInfo.annualFee;
+      }
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function handleGs1TierSelect(tierValue) {
+      state.gs1TierOverride = tierValue || 'auto';
+      if (state.upcMode === 'exempt') {
+        state.upcMode = 'gs1';
+      }
+      const tierInfo = resolveGs1TierInfo(state.upcCount, state.gs1TierOverride);
+      state.upcCustomAnnualCost = tierInfo.annualFee;
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function handleUpcAnnualOverride(rawValue) {
+      const parsed = parseFloat(rawValue);
+      if (!Number.isFinite(parsed)) {
+        showStatusBanner('Please enter a valid annual UPC cost ($/yr).');
+        renderAll();
+        return;
+      }
+      const clamped = Math.min(250000, Math.max(0, parsed));
+      state.upcCustomAnnualCost = clamped;
+      state.upcMode = 'custom';
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function toggleActivationAmort(checked) {
+      state.includeActivationAmort = Boolean(checked);
+      markCustomPreset();
+      renderAll();
+    }
+
+    function markCustomPreset() {
+      activePreset = 'custom';
+    }
+
+    function handleNumberInput(key, rawValue, minVal, maxVal) {
+      const parsed = parseFloat(rawValue);
+      if (!Number.isFinite(parsed)) {
+        showStatusBanner('Please enter a valid number.');
+        renderAll();
+        return;
+      }
+      const clamped = Math.min(maxVal, Math.max(minVal, parsed));
+      if (clamped !== parsed) {
+        showStatusBanner(`Adjusted value to stay within ${minVal} and ${maxVal}.`);
+      } else {
+        hideStatusBanner();
+      }
+      state[key] = clamped;
+      markCustomPreset();
+      renderAll();
+    }
+
+    function handlePricingMetricInput(rawValue) {
+      const parsed = parseFloat(rawValue);
+      if (!Number.isFinite(parsed)) {
+        showStatusBanner('Please enter a valid percentage.');
+        renderAll();
+        return;
+      }
+      if (state.pricingBasis === 'markup') {
+        state.markupPct = Math.min(2000, Math.max(0, parsed));
+      } else {
+        const gm = Math.min(95, Math.max(0, parsed));
+        state.markupPct = (gm / (100 - gm)) * 100;
+      }
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function setPricingBasis(basis) {
+      state.pricingBasis = basis === 'margin' ? 'margin' : 'markup';
+      renderAll();
+    }
+
+    function setBrandStrategy(strategy) {
+      state.brandStrategy = strategy === 'unbranded' ? 'unbranded' : 'trademarked';
+      markCustomPreset();
+      renderAll();
+    }
+
+    function applyAdPreset(amount) {
+      state.monthlyAdSpend = Math.max(0, amount);
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function setAdSpendToHalfRevenue() {
+      const current = computeModel();
+      const targetAds = Math.max(0, Number((current.totalRevenue * 0.5).toFixed(2)));
+      state.monthlyAdSpend = targetAds;
+      markCustomPreset();
+      renderAll();
+      showStatusBanner(`Monthly ad spend set to 50% of revenue (${formatCAD(targetAds)}/mo).`);
+    }
+
+    function toggleFixedItem(id, checked) {
+      const item = state.fixedItems.find((x) => x.id === id);
+      if (!item) return;
+      item.enabled = Boolean(checked);
+      markCustomPreset();
+      renderAll();
+    }
+
+    function updateFixedItemAmount(id, rawValue) {
+      const item = state.fixedItems.find((x) => x.id === id);
+      if (!item) return;
+      const parsed = parseFloat(rawValue);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        showStatusBanner('Fixed monthly cost must be $0.00 or higher.');
+        renderFixedStackGrid();
+        renderAll();
+        return;
+      }
+      item.amount = Math.min(50000, parsed);
+      markCustomPreset();
+      hideStatusBanner();
+      renderAll();
+    }
+
+    function updateFbmField(field, value) {
+      fbmHealth[field] = value;
+      markCustomPreset();
+      renderAll();
+    }
+
+    function handleFbmNumber(field, rawValue, minVal, maxVal) {
+      const parsed = parseFloat(rawValue);
+      if (!Number.isFinite(parsed)) {
+        renderAll();
+        return;
+      }
+      fbmHealth[field] = Math.min(maxVal, Math.max(minVal, parsed));
+      markCustomPreset();
+      renderAll();
+    }
+
+    function toggleRecommendedAction(id, checked) {
+      state.completedActions[id] = Boolean(checked);
+      safeWriteCompletedActions(state.completedActions);
+      renderRecommendedActions();
+    }
+
+    function applyOptimizationPreset(presetKey) {
+      const savedActions = { ...state.completedActions };
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      base.completedActions = savedActions;
+
+      if (presetKey === 'max_margin') {
+        state = {
+          ...base,
+          brandStrategy: 'trademarked',
+          unbrandedPriceErosionPct: 0,
+          markupPct: 350,
+          shippingCharged: 10.99,
+          courierCost: 11.25,
+          packagingCost: 1.35,
+          fbaFulfillmentPerUnit: 4.75,
+          monthlyWarehouseStorage: 28.00,
+          amazonSharePct: 0,
+          monthlyAdSpend: 0,
+          cpc: 1.15,
+          convRatePct: 6.5,
+          organicOrders: 35,
+          fixedItems: base.fixedItems.map((item) => {
+            if (item.id === 'email_tool') return { ...item, amount: 0, enabled: false };
+            if (item.id === 'cs_share') return { ...item, amount: 0, enabled: false };
+            return item;
+          })
+        };
+        fbmHealth = {
+          sellerPlan: 'pro_new',
+          suppressionStatus: 'competitive',
+          odrPct: 0.40,
+          vtrPct: 99.0,
+          lsrPct: 1.2,
+          cancelRatePct: 0.5,
+          handlingTimeAccurate: true,
+          lowStockBufferActive: true
+        };
+      } else if (presetKey === 'max_revenue') {
+        state = {
+          ...base,
+          brandStrategy: 'trademarked',
+          unbrandedPriceErosionPct: 0,
+          markupPct: 260,
+          shippingCharged: 7.99,
+          courierCost: 11.50,
+          packagingCost: 1.35,
+          fbaFulfillmentPerUnit: 4.75,
+          monthlyWarehouseStorage: 36.00,
+          amazonSharePct: 20,
+          monthlyAdSpend: 2500,
+          cpc: 1.25,
+          convRatePct: 5.5,
+          organicOrders: 60,
+          fixedItems: base.fixedItems.map((item) => {
+            if (item.id === 'cs_share') return { ...item, amount: 120.00, enabled: true };
+            return item;
+          })
+        };
+        fbmHealth = {
+          sellerPlan: 'pro_new',
+          suppressionStatus: 'competitive',
+          odrPct: 0.60,
+          vtrPct: 98.0,
+          lsrPct: 1.8,
+          cancelRatePct: 0.8,
+          handlingTimeAccurate: true,
+          lowStockBufferActive: true
+        };
+      } else {
+        state = base;
+        fbmHealth = JSON.parse(JSON.stringify(DEFAULT_FBM_HEALTH));
+        presetKey = 'baseline';
+      }
+
+      activePreset = presetKey;
+      hideStatusBanner();
+      renderFixedStackGrid();
+      renderAll();
+    }
+
+    function resetAllDefaults() {
+      const savedActions = { ...state.completedActions };
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state.completedActions = savedActions;
+      fbmHealth = JSON.parse(JSON.stringify(DEFAULT_FBM_HEALTH));
+      activePreset = 'baseline';
+      hideStatusBanner();
+      renderFixedStackGrid();
+      renderRecommendedActions();
+      renderAll();
+      showStatusBanner('Reset to defaults: 100% FBM (you ship) / 0% FBA, 385 GS1 items ($78.75/mo), $15 COGS, 300% markup ($60), $50/mo ads.');
+    }
+
+    function renderFixedStackGrid() {
+      const grid = document.getElementById('fixedStackGrid');
+      if (!grid) return;
+
+      grid.innerHTML = state.fixedItems.map((item) => `
+        <div class="rounded-xl border ${item.enabled ? 'border-slate-200 bg-[#faf9f6]' : 'border-slate-200/70 bg-slate-100/70 opacity-80'} p-3 flex flex-col justify-between gap-2">
+          <div>
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                ${item.enabled ? 'checked' : ''}
+                onchange="toggleFixedItem('${item.id}', this.checked)"
+                class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
+              />
+              <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(item.name)}</span>
+            </label>
+            <div class="mt-2 flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-500">$</span>
+              <input
+                type="number"
+                min="0"
+                max="50000"
+                step="0.50"
+                value="${Number(item.amount).toFixed(2)}"
+                onchange="updateFixedItemAmount('${item.id}', this.value)"
+                aria-label="${escapeHtml(item.name)} monthly cost"
+                class="w-full px-2.5 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <span class="text-[11px] font-medium text-slate-500">/mo</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            <span class="why-chip">Why</span>${escapeHtml(item.why)}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function renderRecommendedActions() {
+      const container = document.getElementById('recommendedActionsList');
+      const badge = document.getElementById('actionsProgressBadge');
+      if (!container) return;
+
+      let completedCount = 0;
+      container.innerHTML = RECOMMENDED_ACTIONS.map((act) => {
+        const done = Boolean(state.completedActions[act.id]);
+        if (done) completedCount += 1;
+        return `
+          <label class="flex items-start gap-2.5 rounded-xl border ${done ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-[#faf9f6]'} p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              ${done ? 'checked' : ''}
+              onchange="toggleRecommendedAction('${act.id}', this.checked)"
+              class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 cursor-pointer shrink-0"
+            />
+            <div class="text-xs leading-snug">
+              <div class="font-bold ${done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(act.title)}</div>
+              <p class="text-slate-600 mt-0.5">${escapeHtml(act.detail)}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      if (badge) {
+        badge.textContent = `${completedCount} / ${RECOMMENDED_ACTIONS.length} Completed`;
+      }
+    }
+
+    function renderPresetBanner(m) {
+      const profile = PRESET_PROFILES[activePreset] || PRESET_PROFILES.baseline;
+      const headerBadge = document.getElementById('headerPresetBadge');
+      const tag = document.getElementById('presetBannerTag');
+      const title = document.getElementById('presetBannerTitle');
+      const desc = document.getElementById('presetBannerDescription');
+      const grid = document.getElementById('presetRationaleGrid');
+      const partnerNote = document.getElementById('partnershipPresetNote');
+
+      if (headerBadge) headerBadge.textContent = `Preset: ${profile.label}`;
+      if (tag) {
+        tag.textContent = profile.label;
+        tag.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${profile.badgeClass}`;
+      }
+      if (title) title.textContent = profile.title;
+      if (desc) desc.textContent = profile.description;
+      if (partnerNote) partnerNote.textContent = profile.partnershipNote;
+
+      if (grid) {
+        grid.innerHTML = profile.rationales.map((r) => `
+          <div class="rounded-xl border border-slate-200 bg-[#faf9f6] p-2.5">
+            <div class="font-bold text-slate-900">${escapeHtml(r.k)}</div>
+            <p class="text-slate-600 mt-0.5 leading-snug">${escapeHtml(r.v)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateCharts(m) {
+      if (typeof Chart === 'undefined') return;
+
+      // 4A. Scaling Curve Chart (animation: false & maintainAspectRatio: false inside fixed-height .chart-shell)
+      const scalingCanvas = document.getElementById('scalingChartCanvas');
+      if (scalingCanvas) {
+        const spendPoints = [0, 50, 250, 500, 1000, 1500, 2000, 2500];
+        if (!spendPoints.includes(Math.round(m.adSpend)) && m.adSpend > 0 && m.adSpend <= 5000) {
+          spendPoints.push(Math.round(m.adSpend));
+          spendPoints.sort((a, b) => a - b);
+        }
+
+        const labels = spendPoints.map((s) => '$' + s.toLocaleString('en-CA'));
+        const revSeries = spendPoints.map((s) => Number(computeModel(s).totalRevenue.toFixed(2)));
+        const costSeries = spendPoints.map((s) => Number(computeModel(s).totalMonthlyCost.toFixed(2)));
+        const profitSeries = spendPoints.map((s) => Number(computeModel(s).netProfit.toFixed(2)));
+
+        if (scalingChartInstance) {
+          scalingChartInstance.data.labels = labels;
+          scalingChartInstance.data.datasets[0].data = revSeries;
+          scalingChartInstance.data.datasets[1].data = costSeries;
+          scalingChartInstance.data.datasets[2].data = profitSeries;
+          scalingChartInstance.update('none');
+        } else {
+          scalingChartInstance = new Chart(scalingCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'Monthly Revenue',
+                  data: revSeries,
+                  borderColor: '#4f46e5',
+                  backgroundColor: 'rgba(79, 70, 229, 0.10)',
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  pointRadius: 3
+                },
+                {
+                  label: 'Total Monthly Cost',
+                  data: costSeries,
+                  borderColor: '#d97706',
+                  backgroundColor: 'rgba(217, 119, 6, 0.10)',
+                  borderWidth: 2,
+                  tension: 0.25,
+                  pointRadius: 3
+                },
+                {
+                  label: 'Est. Net Profit',
+                  data: profitSeries,
+                  borderColor: '#059669',
+                  backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  pointRadius: 3
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 10, font: { size: 11 } }
+                }
+              },
+              scales: {
+                y: {
+                  ticks: {
+                    font: { size: 10 },
+                    callback: (v) => '$' + Number(v).toLocaleString('en-CA')
+                  }
+                },
+                x: {
+                  ticks: { font: { size: 10 } }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // 4B. Per-Unit Economics Breakdown Chart
+      const unitCanvas = document.getElementById('unitChartCanvas');
+      if (unitCanvas) {
+        const unitLabels = ['Order Gross', 'COGS', 'FBM Ship+GW', 'FBA Unit+Store', 'Net / Order'];
+        const unitValues = [
+          Number(m.orderGrossProceeds.toFixed(2)),
+          Number(m.cogs.toFixed(2)),
+          Number((m.fbmShare * m.fbmFulfillmentAndGateway).toFixed(2)),
+          Number((m.fbaShare * m.fbaUnitFeePerOrder + m.warehouseStoragePerOrder).toFixed(2)),
+          Number(m.blendedContributionPerOrder.toFixed(2))
+        ];
+        const barColors = [
+          '#4f46e5',
+          '#64748b',
+          '#0284c7',
+          '#d97706',
+          m.blendedContributionPerOrder >= 0 ? '#059669' : '#e11d48'
+        ];
+
+        if (unitChartInstance) {
+          unitChartInstance.data.datasets[0].data = unitValues;
+          unitChartInstance.data.datasets[0].backgroundColor = barColors;
+          unitChartInstance.update('none');
+        } else {
+          unitChartInstance = new Chart(unitCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: unitLabels,
+              datasets: [
+                {
+                  label: 'CAD per Order',
+                  data: unitValues,
+                  backgroundColor: barColors,
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: {
+                  ticks: {
+                    font: { size: 10 },
+                    callback: (v) => '$' + Number(v).toFixed(0)
+                  }
+                },
+                x: {
+                  ticks: { font: { size: 10 } }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function renderAll() {
+      const m = computeModel();
+      const fbaPct = Math.round(m.fbaShare * 100);
+      const fbmPct = 100 - fbaPct;
+      const u = m.upc;
+
+      // Top Header Badges & Strategy Toggles
+      document.getElementById('headerChannelBadge').textContent = `${fbmPct}% FBM (You Ship) / ${fbaPct}% FBA`;
+      document.getElementById('headerUpcBadge').textContent =
+        u.upcMode === 'exempt'
+          ? `GTIN Exempt: ${u.upcCount} Items ($0/mo)`
+          : `${u.upcMode === 'custom' ? 'Custom UPC' : 'GS1'}: ${u.upcCount} Items (${formatCAD(u.upcMonthlyCost)}/mo)`;
+
+      const btnTm = document.getElementById('btnModeTrademark');
+      const btnUb = document.getElementById('btnModeUnbranded');
+      if (state.brandStrategy === 'trademarked') {
+        btnTm.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-indigo-600 text-white';
+        btnUb.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900';
+      } else {
+        btnUb.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-amber-600 text-white';
+        btnTm.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900';
+      }
+
+      // 4 Core KPI Cards
+      document.getElementById('kpiRevenue').textContent = formatCAD(m.totalRevenue);
+      document.getElementById('kpiOrdersSub').textContent = `${m.totalOrders.toFixed(1)} orders @ ${formatCAD(m.orderGrossProceeds)}`;
+
+      document.getElementById('kpiTotalCost').textContent = formatCAD(m.totalMonthlyCost);
+      document.getElementById('kpiCostSub').textContent = `Fixed + Variable + ${formatCAD(m.adSpend)} Ads`;
+
+      const profitEl = document.getElementById('kpiNetProfit');
+      profitEl.textContent = formatCAD(m.netProfit);
+      profitEl.className = `text-lg sm:text-2xl font-extrabold tabular-nums mt-0.5 ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      document.getElementById('kpiNetMarginSub').textContent = `${m.netMarginPct.toFixed(1)}% net margin`;
+
+      document.getElementById('kpiRoas').textContent = m.adSpend > 0 ? `${m.roas.toFixed(2)}x` : 'N/A ($0 Ads)';
+      document.getElementById('kpiTacosSub').textContent =
+        `${m.tacosPct.toFixed(1)}% TACOS • ${m.adOrders > 0 ? formatCAD(m.cpa) : '$0.00'} CPA`;
+
+      // Pricing Basis Toggle & Inputs
+      const btnMarkup = document.getElementById('btnBasisMarkup');
+      const btnMargin = document.getElementById('btnBasisMargin');
+      btnMarkup.textContent = `Markup % (${m.markupPct.toFixed(0)}% = ${formatCAD(m.baseRetailPrice)})`;
+      btnMargin.textContent = `Gross Margin % (${m.grossMarginPct.toFixed(1)}%)`;
+
+      if (state.pricingBasis === 'markup') {
+        btnMarkup.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-slate-900 text-white';
+        btnMargin.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900';
+        document.getElementById('labelPricingMetric').textContent = 'Markup on COGS (%)';
+        document.getElementById('inputPricingMetric').value = m.markupPct.toFixed(0);
+        document.getElementById('dispSecondaryPricingStat').textContent = `${m.grossMarginPct.toFixed(1)}% GM`;
+      } else {
+        btnMargin.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-slate-900 text-white';
+        btnMarkup.className = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900';
+        document.getElementById('labelPricingMetric').textContent = 'Gross Margin (%)';
+        document.getElementById('inputPricingMetric').value = m.grossMarginPct.toFixed(1);
+        document.getElementById('dispSecondaryPricingStat').textContent = `${m.markupPct.toFixed(0)}% MU`;
+      }
+
+      document.getElementById('inputUnitCogs').value = m.cogs.toFixed(2);
+      document.getElementById('dispUnitCogs').textContent = formatCAD(m.cogs);
+      document.getElementById('dispRetailPrice').textContent = `Price: ${formatCAD(m.retailPrice)}`;
+
+      document.getElementById('inputShippingCharged').value = m.shippingCharged.toFixed(2);
+      document.getElementById('dispOrderGross').textContent = `Gross: ${formatCAD(m.orderGrossProceeds)}`;
+
+      document.getElementById('sliderAmazonShare').value = fbaPct;
+      document.getElementById('dispChannelSplit').textContent = `${fbmPct}% FBM / ${fbaPct}% FBA`;
+
+      document.getElementById('inputCourierCost').value = m.courierCost.toFixed(2);
+      document.getElementById('dispCourierCost').textContent = formatCAD(m.courierCost);
+
+      document.getElementById('inputPackagingCost').value = m.packagingCost.toFixed(2);
+      document.getElementById('dispPackagingCost').textContent = formatCAD(m.packagingCost);
+
+      document.getElementById('inputFbaFulfillmentPerUnit').value = m.fbaFulfillmentPerUnit.toFixed(2);
+      document.getElementById('dispFbaFulfillmentPerUnit').textContent = formatCAD(m.fbaFulfillmentPerUnit);
+
+      document.getElementById('inputMonthlyWarehouseStorage').value = m.monthlyWarehouseStorage.toFixed(2);
+      document.getElementById('dispMonthlyWarehouseStorage').textContent = `${formatCAD(m.monthlyWarehouseStorage)}/mo`;
+
+      document.getElementById('inputAdSpend').value = m.adSpend.toFixed(2);
+      document.getElementById('dispAdSpend').textContent = `${formatCAD(m.adSpend)}/mo`;
+
+      document.getElementById('inputCpc').value = m.cpc.toFixed(2);
+      document.getElementById('dispCpc').textContent = formatCAD(m.cpc);
+
+      document.getElementById('inputConvRate').value = (m.rawConvRate * 100).toFixed(1);
+      document.getElementById('inputOrganicOrders').value = m.organicOrders.toFixed(0);
+
+      document.getElementById('inputGatewayPct').value = state.gatewayPct.toFixed(1);
+      document.getElementById('inputGatewayFixed').value = state.gatewayFixed.toFixed(2);
+      document.getElementById('dispGatewayFee').textContent = `${formatCAD(m.wooGatewayFee)} / order`;
+
+      // UPC / GTIN Mode Buttons & Inputs
+      const btnGs1 = document.getElementById('btnUpcModeGs1');
+      const btnEx = document.getElementById('btnUpcModeExempt');
+      const btnCu = document.getElementById('btnUpcModeCustom');
+      const activeModeCls = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-indigo-600 text-white';
+      const inactiveModeCls = 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer text-slate-700 hover:text-slate-900';
+
+      btnGs1.className = u.upcMode === 'gs1' ? activeModeCls : inactiveModeCls;
+      btnEx.className = u.upcMode === 'exempt' ? 'px-2.5 py-1.5 rounded-[10px] text-xs font-semibold cursor-pointer bg-emerald-700 text-white' : inactiveModeCls;
+      btnCu.className = u.upcMode === 'custom' ? activeModeCls : inactiveModeCls;
+
+      document.getElementById('inputUpcCount').value = u.upcCount;
+      document.getElementById('dispUpcCount').textContent = `${u.upcCount.toLocaleString('en-CA')} ${u.upcCount === 1 ? 'item' : 'items'}`;
+      document.getElementById('selGs1TierOverride').value = state.gs1TierOverride || 'auto';
+      document.getElementById('dispGs1TierBadge').textContent =
+        u.upcMode === 'exempt'
+          ? 'Exempt ($0)'
+          : u.upcMode === 'custom'
+            ? 'Custom Override'
+            : `${u.tierInfo.label}`;
+
+      document.getElementById('dispGs1TierDetail').textContent = u.upcMode === 'exempt'
+        ? 'GTIN Exemption active: $0.00/yr registry fee (qualifying exempt/unbranded listings).'
+        : u.tierInfo.activationFee > 0
+          ? `${u.tierInfo.label}: ${formatCAD(u.tierInfo.annualFee)}/yr + ${formatCAD(u.tierInfo.activationFee)} one-time activation (${u.tierInfo.coversCount ? 'covers count' : 'exceeds tier cap'}).`
+          : `${u.tierInfo.label}: ${formatCAD(u.tierInfo.annualFee)}/yr (${u.tierInfo.coversCount ? `covers up to ${u.tierInfo.capacity}` : `exceeds ${u.tierInfo.capacity} cap`}).`;
+
+      document.getElementById('inputUpcAnnualOverride').value = u.annualFee.toFixed(2);
+      document.getElementById('dispUpcMonthlyRate').textContent = `${formatCAD(u.upcMonthlyCost)}/mo`;
+      document.getElementById('chkIncludeActivationAmort').checked = Boolean(state.includeActivationAmort);
+
+      document.getElementById('inputUpcLabelPerUnit').value = u.upcLabelCostPerUnit.toFixed(2);
+      document.getElementById('dispUpcLabelPerUnit').textContent = formatCAD(u.upcLabelCostPerUnit);
+
+      const upcBadge = document.getElementById('dispUpcMonthlyBadge');
+      if (u.upcMode === 'exempt') {
+        upcBadge.textContent = 'GTIN Exempt ($0.00/mo)';
+        upcBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-700 text-white tabular-nums';
+      } else {
+        upcBadge.textContent = `${formatCAD(u.upcMonthlyCost)}/mo (${formatCAD(u.annualFee)}/yr)`;
+        upcBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white tabular-nums';
+      }
+
+      document.getElementById('upcSummaryBanner').textContent =
+        `Mode: ${u.modeLabel} • Items: ${u.upcCount.toLocaleString('en-CA')} • Annual Fee: ${formatCAD(u.annualFee)}/yr` +
+        (u.amortActivationMonthly > 0 ? ` + ${formatCAD(u.amortActivationMonthly)}/mo activation amort.` : '') +
+        ` = ${formatCAD(u.upcMonthlyCost)}/mo in Fixed Monthly Cost (${formatCAD(u.upcCostPerItemMonthly)}/mo per item) + ${formatCAD(u.upcLabelCostPerUnit)}/unit label cost in Variable Cost.`;
+
+      document.getElementById('dispFixedTotalBadge').textContent =
+        `Fixed Total: ${formatCAD(m.fixedMonthlyCost)}/mo (Stack ${formatCAD(m.baseFixedMonthlyCost)} + UPC ${formatCAD(u.upcMonthlyCost)})`;
+
+      document.getElementById('liveFormulaReadout').textContent =
+        `Orders = ${m.organicOrders.toFixed(0)} org + (${formatCAD(m.adSpend)} ÷ ${formatCAD(m.cpc)} × ${(m.effectiveConvRate * 100).toFixed(2)}% eff. CVR) = ${m.totalOrders.toFixed(1)} | ` +
+        `Gross/Order = ${formatCAD(m.retailPrice)} + ${formatCAD(m.shippingCharged)} = ${formatCAD(m.orderGrossProceeds)} | ` +
+        `FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmFulfillmentAndGateway)} • FBA Unit (${formatCAD(m.fbaFulfillmentPerUnit)}/u) + Storage (${formatCAD(m.activeMonthlyWarehouseStorage)}/mo) | ` +
+        `UPC (${u.upcCount} items) = ${formatCAD(u.upcMonthlyCost)}/mo + ${formatCAD(u.upcLabelCostPerUnit)}/u label | Contrib/Order = ${formatCAD(m.blendedContributionPerOrder)}`;
+
+      // Featured Offer & FBM Health Monitor
+      const s = m.fbm;
+      const setPill = (id, pass) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = pass ? 'PASS' : 'ALERT';
+        el.className = pass
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+      };
+
+      document.getElementById('selSellerPlan').value = fbmHealth.sellerPlan;
+      document.getElementById('selSuppression').value = fbmHealth.suppressionStatus;
+      document.getElementById('inpOdr').value = fbmHealth.odrPct;
+      document.getElementById('inpVtr').value = fbmHealth.vtrPct;
+      document.getElementById('inpLsr').value = fbmHealth.lsrPct;
+      document.getElementById('inpCancel').value = fbmHealth.cancelRatePct;
+      document.getElementById('chkHandlingOk').checked = Boolean(fbmHealth.handlingTimeAccurate);
+      document.getElementById('chkBufferOk').checked = Boolean(fbmHealth.lowStockBufferActive);
+
+      setPill('pillOdr', s.odrPass);
+      setPill('pillVtr', s.vtrPass);
+      setPill('pillLsr', s.lsrPass);
+      setPill('pillCancel', s.cancelPass);
+
+      const multPct = Math.round(s.multiplier * 100);
+      document.getElementById('fbmEffCvrReadout').textContent = `${(m.effectiveConvRate * 100).toFixed(2)}%`;
+      document.getElementById('fbmMultReadout').textContent = `${multPct}%`;
+
+      const topBadge = document.getElementById('fbmTopStatusBadge');
+      const scorePill = document.getElementById('fbmScorePill');
+      if (s.allPassing) {
+        topBadge.textContent = `FBM Shipping (${fbmPct}% FBM / ${fbaPct}% FBA) • 100% Ad CVR`;
+        topBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        scorePill.textContent = '100% Healthy';
+        scorePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 tabular-nums';
+      } else {
+        topBadge.textContent = `Buy Box Friction (${multPct}% CVR Factor)`;
+        topBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200';
+        scorePill.textContent = `${multPct}% Factor`;
+        scorePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 tabular-nums';
+      }
+
+      const diagItems = [
+        {
+          ok: s.planEligible && s.priceCompetitive,
+          text: s.planEligible && s.priceCompetitive
+            ? `Eligible offer with competitive ${formatCAD(m.orderGrossProceeds)} landed price.`
+            : 'Featured Offer eligibility or landed-price competitiveness needs attention.'
+        },
+        { ok: s.odrPass, text: `ODR ${fbmHealth.odrPct.toFixed(2)}% vs. < 1.0% threshold.` },
+        { ok: s.vtrPass, text: `VTR ${fbmHealth.vtrPct.toFixed(1)}% vs. > 95.0% threshold.` },
+        { ok: s.lsrPass && s.cancelPass, text: `LSR ${fbmHealth.lsrPct.toFixed(1)}% (< 4.0%) & Cancel ${fbmHealth.cancelRatePct.toFixed(1)}% (< 2.5%).` }
+      ];
+
+      document.getElementById('fbmDiagnosticList').innerHTML = diagItems.map((d) => `
+        <li class="flex items-start gap-2 rounded-lg bg-white border border-slate-200 p-2">
+          <span class="font-bold ${d.ok ? 'text-emerald-600' : 'text-rose-600'}">${d.ok ? '✓' : '!'}</span>
+          <span class="text-slate-700 leading-snug">${d.text}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('fbmImpactSummary').textContent = s.allPassing
+        ? `Effective ad CVR stays at ${(m.effectiveConvRate * 100).toFixed(2)}% (${multPct}% multiplier).`
+        : `Effective ad CVR adjusted from ${(m.rawConvRate * 100).toFixed(2)}% to ${(m.effectiveConvRate * 100).toFixed(2)}% (${multPct}%): ${s.notes.join(' ')}`;
+
+      // Partnership / Brand UI
+      document.getElementById('sliderErosion').value = m.erosionPct;
+      document.getElementById('dispErosionPct').textContent = `${m.erosionPct.toFixed(0)}%`;
+      const modePill = document.getElementById('brandModePill');
+      if (m.isUnbranded) {
+        modePill.textContent = `Active: Unbranded (-${m.erosionPct.toFixed(0)}% Price)`;
+        modePill.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 self-start sm:self-auto';
+      } else {
+        modePill.textContent = 'Active: Trademarked Brand';
+        modePill.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 self-start sm:self-auto';
+      }
+
+      document.getElementById('brandPriceImpactBox').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-600">Base Price (${m.markupPct.toFixed(0)}% MU):</span><span class="font-bold text-slate-900">${formatCAD(m.baseRetailPrice)}</span></div>
+        <div class="flex justify-between mt-1"><span class="text-slate-600">Active Item Price:</span><span class="font-bold text-indigo-700">${formatCAD(m.retailPrice)}</span></div>
+        <div class="flex justify-between mt-1"><span class="text-slate-600">Est. Contrib. / Order:</span><span class="font-bold text-emerald-700">${formatCAD(m.blendedContributionPerOrder)}</span></div>
+      `;
+
+      renderPresetBanner(m);
+      updateCharts(m);
+    }
+
+    /**
+     * Smooth anchor navigation & passive requestAnimationFrame-gated floating return helper
+     * (Never blocks main thread or causes mobile scroll twitching)
+     */
+    function setupNavigationAndFloatingHelpers() {
+      const floatingWrap = document.getElementById('floatingNavWrap');
+      const backGlossaryBtn = document.getElementById('btnBackToGlossary');
+      const backTopicsBtn = document.getElementById('btnBackToTopics');
+
+      const navigateToTarget = (targetId, fromGlossary) => {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const prefersReduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+        el.classList.remove('jump-highlight');
+        void el.offsetWidth;
+        el.classList.add('jump-highlight');
+
+        if (backGlossaryBtn) {
+          if (fromGlossary && targetId !== 'sec-glossary') {
+            backGlossaryBtn.classList.remove('hidden');
+          } else if (targetId === 'sec-glossary' || targetId === 'top-topics') {
+            backGlossaryBtn.classList.add('hidden');
+          }
+        }
+      };
+
+      document.querySelectorAll('a[data-jump-link]').forEach((link) => {
+        if (link.dataset.boundJump === '1') return;
+        link.dataset.boundJump = '1';
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href') || '';
+          if (!href.startsWith('#')) return;
+          const targetId = href.slice(1);
+          if (!document.getElementById(targetId)) return;
+          e.preventDefault();
+          navigateToTarget(targetId, link.hasAttribute('data-from-glossary'));
+        });
+      });
+
+      if (backGlossaryBtn && backGlossaryBtn.dataset.boundJump !== '1') {
+        backGlossaryBtn.dataset.boundJump = '1';
+        backGlossaryBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigateToTarget('sec-glossary', false);
+        });
+      }
+
+      if (backTopicsBtn && backTopicsBtn.dataset.boundJump !== '1') {
+        backTopicsBtn.dataset.boundJump = '1';
+        backTopicsBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigateToTarget('top-topics', false);
+        });
+      }
+
+      if (floatingWrap && !window.__scrollHelperAttached) {
+        window.__scrollHelperAttached = true;
+        let ticking = false;
+        const updateFloatingVisibility = () => {
+          ticking = false;
+          const y = window.scrollY || window.pageYOffset || 0;
+          if (y > 380) {
+            floatingWrap.classList.remove('hidden');
+          } else {
+            floatingWrap.classList.add('hidden');
+          }
+        };
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              window.requestAnimationFrame(updateFloatingVisibility);
+            }
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    function runImmediateInitAndSelfCheck() {
+      try {
+        renderFixedStackGrid();
+        renderRecommendedActions();
+        renderAll();
+
+        // Fallback self-check guarantees KPIs never render $0.00 on initial load
+        const revEl = document.getElementById('kpiRevenue');
+        const costEl = document.getElementById('kpiTotalCost');
+        if (!revEl || revEl.textContent === '$0.00' || !costEl || costEl.textContent === '$0.00') {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          fbmHealth = JSON.parse(JSON.stringify(DEFAULT_FBM_HEALTH));
+          activePreset = 'baseline';
+          renderFixedStackGrid();
+          renderRecommendedActions();
+          renderAll();
+        }
+      } catch (_err) {
+        showStatusBanner('Loaded baseline defaults.');
+      }
+    }
+
+    // Immediate inline execution + DOMContentLoaded / load safety pass
+    runImmediateInitAndSelfCheck();
+    setupNavigationAndFloatingHelpers();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      runImmediateInitAndSelfCheck();
+      setupNavigationAndFloatingHelpers();
+    });
+
+    window.addEventListener('load', () => {
+      runImmediateInitAndSelfCheck();
+      setupNavigationAndFloatingHelpers();
+    });
+  </script>
+</body>
+</html>
