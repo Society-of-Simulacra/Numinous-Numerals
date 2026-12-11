@@ -142,7 +142,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.05 • Constants verified 2026-12-11
+            v1.06 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -518,6 +518,22 @@
             <span class="why-chip">Why 100% FBM</span>
             FBM = you pick, pack &amp; ship (FlagShip); FBA = Amazon picks, packs &amp; ships. Defaults to 100% FBM / 0% FBA.
           </p>
+          <label class="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              id="chkScaleStorage"
+              onchange="handleScaleStorageToggle(this.checked)"
+              class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
+            />
+            <span>Scale warehouse storage with FBA share (off = any FBA &gt; 0% charges the full amount)</span>
+          </label>
+          <div id="fbaShareNotice" class="hidden mt-2 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-2 text-[11px] text-sky-900">
+            <span id="fbaShareNoticeText"></span>
+            <div class="flex flex-wrap gap-2 mt-1.5">
+              <button type="button" onclick="applyScaleStorageFromNotice()" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white hover:bg-sky-700 cursor-pointer">Yes, scale FBA storage</button>
+              <button type="button" onclick="hideFbaShareNotice()" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 cursor-pointer">Keep as-is</button>
+            </div>
+          </div>
         </div>
 
         <!-- FlagShip Courier Cost -->
@@ -1548,6 +1564,7 @@
       packagingCost: 1.35,
       fbaFulfillmentPerUnit: 4.75,
       monthlyWarehouseStorage: 28.00,
+      scaleStorageWithFbaShare: false,
       amazonSharePct: 0,
       gatewayPct: 2.9,
       gatewayFixed: 0.30,
@@ -1867,7 +1884,9 @@
       // Amazon charges the 15% referral fee (min $0.40) on EVERY Amazon sale — FBM and FBA alike.
       // FBA pick/pack/ship fees apply only to the FBA share; monthly storage only when any FBA is used.
       const amazonReferralFee = Math.max(0.40, 0.15 * orderGrossProceeds);
-      const activeMonthlyWarehouseStorage = fbaShare > 0 ? monthlyWarehouseStorage : 0;
+      const activeMonthlyWarehouseStorage = fbaShare > 0
+        ? (state.scaleStorageWithFbaShare ? monthlyWarehouseStorage * fbaShare : monthlyWarehouseStorage)
+        : 0;
       const warehouseStoragePerOrder = totalOrders > 0 ? activeMonthlyWarehouseStorage / totalOrders : 0;
 
       // FBM shipping fulfillment + WooCommerce payment gateway fee
@@ -2047,6 +2066,47 @@
         hideStatusBanner();
       }
       state[key] = clamped;
+      markCustomPreset();
+      renderAll();
+      if (key === 'amazonSharePct') {
+        showFbaShareNotice();
+      }
+    }
+
+    function handleScaleStorageToggle(checked) {
+      state.scaleStorageWithFbaShare = Boolean(checked);
+      markCustomPreset();
+      hideFbaShareNotice();
+      renderAll();
+    }
+
+    function showFbaShareNotice() {
+      const el = document.getElementById('fbaShareNotice');
+      if (!el || state.scaleStorageWithFbaShare) return;
+      const txt = document.getElementById('fbaShareNoticeText');
+      if (txt) {
+        txt.textContent = `Channel split set to ${Math.round(state.amazonSharePct)}% FBA. Per-order costs (FBA fulfillment, FBM courier/gateway) already re-blend and the charts recompute automatically — should the monthly warehouse storage scale to match the new share too?`;
+      }
+      el.classList.remove('hidden');
+    }
+
+    function hideFbaShareNotice() {
+      const el = document.getElementById('fbaShareNotice');
+      if (el) el.classList.add('hidden');
+    }
+
+    function hideFbaShareNoticeOnSync() {
+      const notice = document.getElementById('fbaShareNotice');
+      if (!notice || notice.classList.contains('hidden')) return;
+      const slider = document.getElementById('sliderAmazonShare');
+      if (slider && document.activeElement !== slider) notice.classList.add('hidden');
+    }
+
+    function applyScaleStorageFromNotice() {
+      state.scaleStorageWithFbaShare = true;
+      const chk = document.getElementById('chkScaleStorage');
+      if (chk) chk.checked = true;
+      hideFbaShareNotice();
       markCustomPreset();
       renderAll();
     }
@@ -2552,6 +2612,9 @@
 
       document.getElementById('sliderAmazonShare').value = fbaPct;
       document.getElementById('dispChannelSplit').textContent = `${fbmPct}% FBM / ${fbaPct}% FBA`;
+      const chkScale = document.getElementById('chkScaleStorage');
+      if (chkScale) chkScale.checked = Boolean(state.scaleStorageWithFbaShare);
+      if (!state.scaleStorageWithFbaShare) hideFbaShareNoticeOnSync();
 
       document.getElementById('inputCourierCost').value = m.courierCost.toFixed(2);
       document.getElementById('dispCourierCost').textContent = formatCAD(m.courierCost);
