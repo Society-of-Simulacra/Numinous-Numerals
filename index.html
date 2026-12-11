@@ -154,27 +154,6 @@
       background: #fef3c7;
       color: #92400e;
     }
-
-    /* v1.10.6 Acronym tap-toast: expansion shown at the bottom of the screen on tap */
-    #acrToast {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      z-index: 70;
-      max-width: 92vw;
-      background: #1e1b4b;
-      color: #e0e7ff;
-      padding: 8px 14px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      transition: opacity 0.2s;
-      pointer-events: none;
-      text-align: center;
-    }
   </style>
 </head>
 <body class="min-h-screen bg-[#f6f5f1] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -200,7 +179,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.6 • Constants verified 2026-12-11
+            v1.10.7 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -455,9 +434,6 @@
       </div>
     </div>
 
-    <!-- v1.10.6 Acronym tap-toast (static element — JS only fills and fades it) -->
-    <div id="acrToast" aria-live="polite"></div>
-
     <!-- 2. INTERACTIVE LIVE VARIABLES, GS1 UPC TIERS & FIXED MONTHLY STACK -->
     <section id="sec-variables" aria-label="Interactive Live Variables and Fixed Monthly Stack" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-slate-200">
@@ -636,7 +612,7 @@
               onchange="handleScaleStorageToggle(this.checked)"
               class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 cursor-pointer shrink-0"
             />
-            <span><strong>Scale FBA monthly costs with FBA share</strong> — On: Amazon's monthly overhead scales with your split (25% FBA = 25% of the bill). Off: any FBA share above 0% charges the full monthly bill. Currently covers warehouse storage; future FBA monthly costs will join it.</span>
+            <span><strong>Scale FBA monthly costs with FBA share</strong> — On: Amazon's monthly overhead scales with your split (25% FBA = 25% of the bill). Off: any FBA share above 0% charges the full monthly bill. Currently covers warehouse storage and inbound placement; future FBA monthly costs will join it.</span>
           </label>
           <div id="fbaShareNotice" class="hidden mt-2 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-2 text-[11px] text-sky-900">
             <span id="fbaShareNoticeText"></span>
@@ -824,6 +800,96 @@
             <span class="why-chip">Why $28.00</span>
             Billed monthly per cubic foot / carton footprint when inventory sits in Amazon warehouses (active when FBA % &gt; 0).
           </p>
+        </div>
+
+        <!-- FBA Inbound Placement Fee (per-unit at inbound, amortized monthly) -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputFbaInboundPerUnit" class="text-xs font-semibold text-slate-800">FBA Inbound Placement ($/unit)</label>
+            <span id="dispFbaInbound" class="text-xs font-bold text-slate-900 tabular-nums">$0.00/mo</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputFbaInboundPerUnit" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Fee per unit ($)</label>
+              <input
+                type="number"
+                id="inputFbaInboundPerUnit"
+                min="0"
+                max="50"
+                step="0.05"
+                value="0"
+                onchange="handleNumberInput('fbaInboundPerUnit', this.value, 0, 50)"
+                class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="inputFbaInboundUnits" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Units sent to Amazon / mo</label>
+              <input
+                type="number"
+                id="inputFbaInboundUnits"
+                min="0"
+                max="100000"
+                step="1"
+                value="0"
+                onchange="handleNumberInput('fbaInboundUnitsPerMonth', this.value, 0, 100000)"
+                class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">What it is</span>
+            A per-unit fee charged when your stock arrives at Amazon's warehouses — the amount depends on how you split the shipment. <strong>Amazon-optimized splits cost $0.00</strong> (requires ≥5 identical cartons per item, same mix in every carton). A minimal split (one destination) is the paid option; the published 2026 standard-size ranges run roughly US$0.14–$1.90/unit, with Amazon.ca pricing the same structure in CAD — confirm your exact tier in Seller Central's Revenue Calculator. This page amortizes it as a monthly line: fee × units shipped in that month. It scales with FBA share the same way storage does.
+          </p>
+          <button
+            type="button"
+            onclick="estimateInboundPlacement()"
+            class="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer"
+          >Estimate from rate structure</button>
+        </div>
+
+        <!-- Age-Based Unified Storage (from Feb 1, 2027) -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputUnifiedStorage" class="text-xs font-semibold text-slate-800">Unified Storage, Age-Based ($/mo)</label>
+            <span id="dispUnifiedStorage" class="text-xs font-bold text-slate-900 tabular-nums">Off</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputUnifiedStorage" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Monthly rate ($, 0 = off)</label>
+              <input
+                type="number"
+                id="inputUnifiedStorage"
+                min="0"
+                max="50000"
+                step="1"
+                value="0"
+                onchange="handleNumberInput('unifiedStorageRate', this.value, 0, 50000)"
+                class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="inputAvgInventoryAgeDays" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Avg. inventory age (days)</label>
+              <input
+                type="number"
+                id="inputAvgInventoryAgeDays"
+                min="0"
+                max="730"
+                step="5"
+                value="60"
+                onchange="handleNumberInput('avgInventoryAgeDays', this.value, 0, 730)"
+                class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">What it is</span>
+            From <strong>Feb 1, 2027</strong>, Amazon folds monthly storage and its surcharges into a single age-based fee: stock <strong>≤180 days old keeps today's rates</strong>, while older stock pays progressively more. Amazon has not published the older-stock rate card for Canada yet — so this field stays at $0 (off, using the Warehouse Storage input above) until those rates are announced, and never invents a number.
+          </p>
+          <button
+            type="button"
+            onclick="estimateUnifiedStorage()"
+            class="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer"
+          >Estimate from today's rates</button>
         </div>
 
         <!-- Monthly Ad Spend -->
@@ -1798,6 +1864,10 @@
       estH: 12,
       monthlyWarehouseStorage: 28.00,
       scaleStorageWithFbaShare: false,
+      fbaInboundPerUnit: 0,
+      fbaInboundUnitsPerMonth: 0,
+      unifiedStorageRate: 0,
+      avgInventoryAgeDays: 60,
       amazonSharePct: 0,
       gatewayPct: 2.9,
       gatewayFixed: 0.30,
@@ -1949,26 +2019,6 @@
       const el = document.getElementById('statusBanner');
       if (el) el.classList.add('hidden');
     }
-
-    // v1.10.6: acronym tap-toast lives in the main script (with a static element) so it does
-    // not depend on the linker script's own listener; both handlers are idempotent.
-    let acrToastTimer = null;
-
-    function showAcrToast(text) {
-      const el = document.getElementById('acrToast');
-      if (!el || !text) return;
-      el.textContent = text;
-      el.style.opacity = '1';
-      if (acrToastTimer) clearTimeout(acrToastTimer);
-      acrToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
-    }
-
-    document.addEventListener('click', function (e) {
-      const t = e.target;
-      const link = t && t.closest ? t.closest('a.acr-link') : null;
-      if (!link) return;
-      showAcrToast(link.getAttribute('data-full') || link.textContent);
-    }, true);
 
     function evaluateFbmHealth() {
       const notes = [];
@@ -2163,10 +2213,27 @@
       // Amazon charges the 15% referral fee (min $0.40) on EVERY Amazon sale — FBM and FBA alike.
       // FBA pick/pack/ship fees apply only to the FBA share; monthly storage only when any FBA is used.
       const amazonReferralFee = Math.max(0.40, 0.15 * orderGrossProceeds);
+      // v1.10.7: two additional FBA monthly line items.
+      // Inbound placement: a per-unit fee charged when stock arrives at Amazon's warehouses,
+      // amortized as fee × units shipped in that month. $0.00 with Amazon-optimized splits.
+      // Unified age-based storage (eff. Feb 1, 2027): when >0 it REPLACES the legacy
+      // Warehouse Storage line (≤180-day-old stock keeps today's rate; older-stock rates
+      // unpublished, so the field starts at 0 = off rather than inventing a number).
+      const fbaInboundPerUnit = Math.max(0, state.fbaInboundPerUnit === undefined ? 0 : state.fbaInboundPerUnit);
+      const fbaInboundUnitsPerMonth = Math.max(0, state.fbaInboundUnitsPerMonth === undefined ? 0 : state.fbaInboundUnitsPerMonth);
+      const unifiedStorageRate = Math.max(0, state.unifiedStorageRate === undefined ? 0 : state.unifiedStorageRate);
+      const avgInventoryAgeDays = Math.max(0, state.avgInventoryAgeDays === undefined ? 60 : state.avgInventoryAgeDays);
+      const unifiedStorageActive = unifiedStorageRate > 0;
+      const baseMonthlyStorage = unifiedStorageActive ? unifiedStorageRate : monthlyWarehouseStorage;
+      const fbaInboundMonthlyRaw = fbaInboundPerUnit * fbaInboundUnitsPerMonth;
+      const activeFbaInboundMonthly = fbaShare > 0
+        ? (state.scaleStorageWithFbaShare ? fbaInboundMonthlyRaw * fbaShare : fbaInboundMonthlyRaw)
+        : 0;
       const activeMonthlyWarehouseStorage = fbaShare > 0
-        ? (state.scaleStorageWithFbaShare ? monthlyWarehouseStorage * fbaShare : monthlyWarehouseStorage)
+        ? (state.scaleStorageWithFbaShare ? baseMonthlyStorage * fbaShare : baseMonthlyStorage)
         : 0;
       const warehouseStoragePerOrder = totalOrders > 0 ? activeMonthlyWarehouseStorage / totalOrders : 0;
+      const fbaInboundPerOrder = totalOrders > 0 ? activeFbaInboundMonthly / totalOrders : 0;
 
       // FBM shipping fulfillment + WooCommerce payment gateway fee
       const wooGatewayFee = (state.gatewayPct / 100) * orderGrossProceeds + state.gatewayFixed;
@@ -2177,6 +2244,7 @@
         fbaShare * fbaFulfillmentPerUnitEffective +
         fbmShare * fbmFulfillmentAndGateway +
         warehouseStoragePerOrder +
+        fbaInboundPerOrder +
         upc.upcLabelCostPerUnit;
 
       const variableCostPerOrder = cogs + blendedChannelCostPerOrder;
@@ -2223,6 +2291,15 @@
         fbaBaseAfterAdjust,
         fbaFulfillmentPerUnitEffective,
         monthlyWarehouseStorage,
+        unifiedStorageRate,
+        unifiedStorageActive,
+        baseMonthlyStorage,
+        avgInventoryAgeDays,
+        fbaInboundPerUnit,
+        fbaInboundUnitsPerMonth,
+        fbaInboundMonthlyRaw,
+        activeFbaInboundMonthly,
+        fbaInboundPerOrder,
         activeMonthlyWarehouseStorage,
         warehouseStoragePerOrder,
         upc,
@@ -2396,7 +2473,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.6';
+    const CURRENT_VERSION = '1.10.7';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2476,6 +2553,10 @@
       { key: 'fbaDangerousGoods', id: 'chkDangerousGoods', label: 'Dangerous Goods (+$0.11/u)' },
       { key: 'monthlyWarehouseStorage', id: 'inputMonthlyWarehouseStorage', label: 'Warehouse Storage ($/mo)' },
       { key: 'scaleStorageWithFbaShare', id: 'chkScaleStorage', label: 'Scale FBA Monthly Costs with Share' },
+      { key: 'fbaInboundPerUnit', id: 'inputFbaInboundPerUnit', label: 'Inbound Placement ($/u)' },
+      { key: 'fbaInboundUnitsPerMonth', id: 'inputFbaInboundUnits', label: 'Inbound Units / mo' },
+      { key: 'unifiedStorageRate', id: 'inputUnifiedStorage', label: 'Unified Storage ($/mo)' },
+      { key: 'avgInventoryAgeDays', id: 'inputAvgInventoryAgeDays', label: 'Avg Inventory Age (days)' },
       { key: 'amazonSharePct', id: 'sliderAmazonShare', label: 'FBA Share (%)' },
       { key: 'gatewayPct', id: 'inputGatewayPct', label: 'WooGateway (%)' },
       { key: 'gatewayFixed', id: 'inputGatewayFixed', label: 'WooGateway Fixed ($)' },
@@ -2679,6 +2760,38 @@
       hideFbaShareNotice();
       markCustomPreset();
       renderAll();
+    }
+
+    // v1.10.7: estimate buttons for the two new FBA monthly line items. Both fill only
+    // numbers that can be justified from published rates; neither invents a figure.
+    function estimateInboundPlacement() {
+      const units = Math.max(0, state.fbaInboundUnitsPerMonth === undefined ? 0 : state.fbaInboundUnitsPerMonth);
+      if (units <= 0) {
+        showStatusBannerAuto('Enter how many units you ship to Amazon per month first — the fee is charged per unit at inbound, so the monthly line is fee × units sent in.', 6000);
+        return;
+      }
+      const suggestion = 0.60;
+      state.fbaInboundPerUnit = suggestion;
+      markCustomPreset();
+      renderAll();
+      showStatusBannerAuto(`Filled $0.60/u → ${formatCAD(suggestion * units)}/mo at ${units} u/mo. $0.60 is a conservative planning value inside Amazon's 2026 standard-size minimal-split range (≈US$0.14–$1.90/u); Amazon.ca prices the same structure in CAD — confirm your tier in Seller Central's Revenue Calculator. Amazon-optimized splits (≥5 identical cartons/item) cost $0.00/u: set the field back to 0 if you ship that way.`, 10000);
+    }
+
+    function estimateUnifiedStorage() {
+      const age = Math.max(0, state.avgInventoryAgeDays === undefined ? 60 : state.avgInventoryAgeDays);
+      if (age > 180) {
+        showStatusBannerAuto(`Avg. age ${Math.round(age)} days is past the 180-day threshold: that stock pays a higher age-based unified rate, and Amazon has not published the older-stock rate card for Canada yet (fee effective Feb 1, 2027). Enter the rate from Seller Central when it is announced — left at $0 (off).`, 9000);
+        return;
+      }
+      const suggestion = Math.max(0, state.monthlyWarehouseStorage === undefined ? 0 : state.monthlyWarehouseStorage);
+      if (suggestion <= 0) {
+        showStatusBannerAuto('Enter your Warehouse Storage ($/mo) above first — for stock ≤180 days old the unified fee keeps today\'s rate, so that value is the estimate.', 6000);
+        return;
+      }
+      state.unifiedStorageRate = suggestion;
+      markCustomPreset();
+      renderAll();
+      showStatusBannerAuto(`Filled ${formatCAD(suggestion)}/mo from your Warehouse Storage input: for stock ≤180 days old the unified age-based fee (eff. Feb 1, 2027) keeps today's rates. While it is above $0 it replaces the Warehouse Storage line in the model.`, 8000);
     }
 
     function handlePricingMetricInput(rawValue) {
@@ -3056,7 +3169,7 @@
           Number(m.cogs.toFixed(2)),
           Number(m.fbaReferralFee.toFixed(2)),
           Number((m.fbmShare * m.fbmFulfillmentAndGateway).toFixed(2)),
-          Number((m.fbaShare * m.fbaFulfillmentPerUnitEffective + m.warehouseStoragePerOrder).toFixed(2)),
+          Number((m.fbaShare * m.fbaFulfillmentPerUnitEffective + m.warehouseStoragePerOrder + m.fbaInboundPerOrder).toFixed(2)),
           Number(m.blendedContributionPerOrder.toFixed(2))
         ];
         const barColors = [
@@ -3241,7 +3354,21 @@
       }
 
       document.getElementById('inputMonthlyWarehouseStorage').value = m.monthlyWarehouseStorage.toFixed(2);
-      document.getElementById('dispMonthlyWarehouseStorage').textContent = fbaActive ? `${formatCAD(m.monthlyWarehouseStorage)}/mo` : '$0.00/mo (inactive — 0% FBA)';
+      document.getElementById('dispMonthlyWarehouseStorage').textContent = !fbaActive
+        ? '$0.00/mo (inactive — 0% FBA)'
+        : (m.unifiedStorageActive ? `Replaced by unified ${formatCAD(m.unifiedStorageRate)}/mo` : `${formatCAD(m.monthlyWarehouseStorage)}/mo`);
+
+      document.getElementById('inputFbaInboundPerUnit').value = m.fbaInboundPerUnit.toFixed(2);
+      document.getElementById('inputFbaInboundUnits').value = m.fbaInboundUnitsPerMonth.toFixed(0);
+      document.getElementById('dispFbaInbound').textContent = m.fbaInboundMonthlyRaw > 0
+        ? (fbaActive ? `${formatCAD(m.activeFbaInboundMonthly)}/mo` : `${formatCAD(m.fbaInboundMonthlyRaw)}/mo (inactive — 0% FBA)`)
+        : '$0.00/mo';
+
+      document.getElementById('inputUnifiedStorage').value = m.unifiedStorageRate.toFixed(2);
+      document.getElementById('inputAvgInventoryAgeDays').value = String(Math.round(m.avgInventoryAgeDays));
+      document.getElementById('dispUnifiedStorage').textContent = m.unifiedStorageActive
+        ? (fbaActive ? `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo (replaces Warehouse Storage)` : `${formatCAD(m.unifiedStorageRate)}/mo (inactive — 0% FBA)`)
+        : `Off — using ${formatCAD(m.monthlyWarehouseStorage)}/mo Warehouse Storage`;
 
       document.getElementById('inputAdSpend').value = m.adSpend.toFixed(2);
       document.getElementById('dispAdSpend').textContent = `${formatCAD(m.adSpend)}/mo`;
@@ -3310,7 +3437,7 @@
       document.getElementById('liveFormulaReadout').textContent =
         `Orders = ${m.organicOrders.toFixed(0)} org + (${formatCAD(m.adSpend)} ÷ ${formatCAD(m.cpc)} × ${(m.effectiveConvRate * 100).toFixed(2)}% eff. CVR) = ${m.totalOrders.toFixed(1)} | ` +
         `Item = ${formatCAD(m.baseSellingPrice)} + referral adj ${formatCAD(m.referralUpliftDelta)} = ${formatCAD(m.retailPrice)} + Ship ${formatCAD(m.shippingCharged)} → ${formatCAD(m.orderGrossProceeds)} | ` +
-        `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnitEffective + m.warehouseStoragePerOrder)}/order (incl. ${m.fbaFuelSurchargePct}% fuel) • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
+        `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnitEffective + m.warehouseStoragePerOrder + m.fbaInboundPerOrder)}/order (incl. ${m.fbaFuelSurchargePct}% fuel) • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
         `UPC (${u.upcCount} items) = ${formatCAD(u.upcMonthlyCost)}/mo + ${formatCAD(u.upcLabelCostPerUnit)}/u label | Contrib/Order = ${formatCAD(m.blendedContributionPerOrder)}`;
 
       // Featured Offer & FBM Health Monitor
@@ -3586,20 +3713,11 @@
 
     var toastEl = null;
     function showToast(text) {
-      // v1.10.6: prefer the main script's toast (static element); fall back to a local one.
-      if (typeof window.showAcrToast === 'function') { window.showAcrToast(text); return; }
-      try {
-        if (!toastEl) {
-          toastEl = document.createElement('div');
-          toastEl.id = 'acrToast';
-          toastEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1e1b4b;color:#e0e7ff;padding:8px 14px;border-radius:9999px;font-size:12px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;';
-          document.body.appendChild(toastEl);
-        }
-        toastEl.textContent = text;
-        toastEl.style.opacity = '1';
-        clearTimeout(showToast.__t);
-        showToast.__t = setTimeout(function () { if (toastEl) toastEl.style.opacity = '0'; }, 2600);
-      } catch (e) { /* toast is best-effort only */ }
+      // v1.10.7: tap-toast removed — tapping an acronym already scrolls to its glossary
+      // entry and flashes it, so a bottom toast was invisible by the time it appeared.
+      // Kept as a no-op so any stale reference stays harmless.
+      void text;
+      void toastEl;
     }
 
     function linkAll() {
@@ -3644,8 +3762,6 @@
       var t = e.target;
       var link = t && t.closest ? t.closest('a.acr-link') : null;
       if (!link) return;
-      var full = link.getAttribute('data-full');
-      if (full) showToast(full);
       var id = (link.getAttribute('href') || '').slice(1);
       var target = id && document.getElementById(id);
       if (!target) return;
