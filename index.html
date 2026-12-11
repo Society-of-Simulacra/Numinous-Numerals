@@ -142,7 +142,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.04 • Constants verified 2026-12-11
+            v1.05 • Constants verified 2026-12-11
           </span>
           <span id="scenarioStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
         </div>
@@ -472,7 +472,29 @@
           />
           <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
             <span class="why-chip">Why $9.99</span>
-            Offsets FBM parcel shipping while modeling Amazon's 15% referral fee on item price + shipping.
+            Pass-through shipping charge — no profit is taken on shipping (FlagShip + packaging run ~$12.85/order). Amazon's 15% referral fee on item price + shipping is carried by the item price via the break-even uplift below.
+          </p>
+        </div>
+
+        <!-- Referral Break-Even Price Uplift (v1.05) -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputReferralUplift" class="text-xs font-semibold text-slate-800">Referral Break-Even Price Uplift (%)</label>
+            <span id="dispReferralUplift" class="text-xs font-bold text-indigo-700 tabular-nums">No uplift</span>
+          </div>
+          <input
+            type="number"
+            id="inputReferralUplift"
+            min="0"
+            max="100"
+            step="5"
+            value="100"
+            oninput="handleNumberInput('referralUpliftPct', this.value, 0, 100)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">Why 100%</span>
+            Shipping is a pass-through with no margin, so Amazon's 15% referral fee is carried by the item price: at 100%, the Amazon item price rises by exactly the amount that — after the referral fee's own 15% cut of the increase — nets back the full referral cost (exact break-even). 0% turns the uplift off.
           </p>
         </div>
 
@@ -1521,6 +1543,7 @@
       unitCogs: 15.00,
       markupPct: 300,
       shippingCharged: 9.99,
+      referralUpliftPct: 100,
       courierCost: 11.50,
       packagingCost: 1.35,
       fbaFulfillmentPerUnit: 4.75,
@@ -1569,7 +1592,7 @@
       { id: 'act_gs1_upc', title: 'Verify GS1 Canada barcode coverage for all 385 active items', detail: 'Confirm prefix assignment across your 385 SKUs or audit GTIN exemptions where eligible.' },
       { id: 'act_spapi', title: 'Connect WooCommerce ↔ Amazon SP-API with low-stock buffer', detail: 'Keep a 2–3 unit safety buffer so simultaneous orders never trigger pre-fulfillment cancellations (>2.5%).' },
       { id: 'act_fbm_metrics', title: 'Maintain FBM Buy Box guardrails (ODR < 1%, VTR > 95%, LSR < 4%)', detail: 'Upload valid carrier tracking on every FlagShip dispatch within your handling window.' },
-      { id: 'act_landed_price', title: 'Verify landed price ($60.00 + $9.99) avoids reference-price suppression', detail: 'Ensure total item + shipping stays competitive so Sponsored Products and Featured Offer stay active.' },
+      { id: 'act_landed_price', title: 'Verify landed price ($72.35 incl. referral break-even uplift + $9.99) avoids reference-price suppression', detail: 'Ensure total item + shipping stays competitive so Sponsored Products and Featured Offer stay active.' },
       { id: 'act_ads_test', title: 'Run $50/mo starter Sponsored Products test on exact/phrase keywords', detail: 'Measure real CPC (~$1.15) and CVR (~6.0%) before scaling toward $250–$2,500/mo.' },
       { id: 'act_trademark', title: 'File CIPO trademark ($478.15 CAD) for Amazon Brand Registry', detail: 'Protect brand equity, unlock Brand Referral Bonus credits, and deter Buy Box hijackers.' },
       { id: 'act_partnership', title: 'Sign written partnership agreement on IP, profit splits & draws', detail: 'Document SKU ownership, FBM packing workload split, capital contributions, and exit buyout terms.' },
@@ -1799,10 +1822,21 @@
       const baseRetailPrice = cogs * (1 + markupPct / 100);
       const isUnbranded = state.brandStrategy === 'unbranded';
       const erosionPct = isUnbranded ? Math.min(80, Math.max(0, state.unbrandedPriceErosionPct)) : 0;
-      const retailPrice = baseRetailPrice * (1 - erosionPct / 100);
-      const grossMarginPct = retailPrice > 0 ? ((retailPrice - cogs) / retailPrice) * 100 : 0;
+      const baseSellingPrice = baseRetailPrice * (1 - erosionPct / 100);
+      const grossMarginPct = baseSellingPrice > 0 ? ((baseSellingPrice - cogs) / baseSellingPrice) * 100 : 0;
 
       const shippingCharged = Math.max(0, state.shippingCharged);
+      const baseOrderGrossProceeds = baseSellingPrice + shippingCharged;
+
+      // v1.05: referral break-even price uplift. Amazon's 15% referral fee is a cost on every
+      // sale and shipping is a pass-through with no margin, so the item price carries it.
+      // Grossing the landed price up by 1/0.85 makes the post-referral gain of the increase
+      // exactly equal to the referral fee itself. Default 100% = exact break-even; 0% = off.
+      const upliftT = Math.min(1, Math.max(0, (state.referralUpliftPct === undefined ? 100 : state.referralUpliftPct) / 100));
+      const referralUpliftDelta = upliftT > 0
+        ? Math.max(0, baseOrderGrossProceeds / 0.85 - baseOrderGrossProceeds) * upliftT
+        : 0;
+      const retailPrice = baseSellingPrice + referralUpliftDelta;
       const orderGrossProceeds = retailPrice + shippingCharged;
 
       const courierCost = Math.max(0, state.courierCost);
@@ -1870,8 +1904,12 @@
         markupPct,
         grossMarginPct,
         baseRetailPrice,
+        baseSellingPrice,
+        referralUpliftDelta,
+        referralUpliftPct: upliftT * 100,
         retailPrice,
         shippingCharged,
+        baseOrderGrossProceeds,
         orderGrossProceeds,
         courierCost,
         packagingCost,
@@ -2506,6 +2544,10 @@
       document.getElementById('dispRetailPrice').textContent = `Price: ${formatCAD(m.retailPrice)}`;
 
       document.getElementById('inputShippingCharged').value = m.shippingCharged.toFixed(2);
+      document.getElementById('inputReferralUplift').value = String(Math.round(m.referralUpliftPct));
+      document.getElementById('dispReferralUplift').textContent = m.referralUpliftDelta > 0
+        ? `+${formatCAD(m.referralUpliftDelta)} → ${formatCAD(m.retailPrice)}`
+        : 'No uplift';
       document.getElementById('dispOrderGross').textContent = `Gross: ${formatCAD(m.orderGrossProceeds)}`;
 
       document.getElementById('sliderAmazonShare').value = fbaPct;
@@ -2590,7 +2632,7 @@
 
       document.getElementById('liveFormulaReadout').textContent =
         `Orders = ${m.organicOrders.toFixed(0)} org + (${formatCAD(m.adSpend)} ÷ ${formatCAD(m.cpc)} × ${(m.effectiveConvRate * 100).toFixed(2)}% eff. CVR) = ${m.totalOrders.toFixed(1)} | ` +
-        `Gross/Order = ${formatCAD(m.retailPrice)} + ${formatCAD(m.shippingCharged)} = ${formatCAD(m.orderGrossProceeds)} | ` +
+        `Item = ${formatCAD(m.baseSellingPrice)} + referral uplift ${formatCAD(m.referralUpliftDelta)} = ${formatCAD(m.retailPrice)} + Ship ${formatCAD(m.shippingCharged)} → ${formatCAD(m.orderGrossProceeds)} | ` +
         `Referral = ${formatCAD(m.fbaReferralFee)}/order (all sales) • FBA Ship+Store (${fbaPct}%) = ${formatCAD(m.fbaShare * m.fbaFulfillmentPerUnit + m.warehouseStoragePerOrder)}/order • FBM Ship+GW (${fbmPct}%) = ${formatCAD(m.fbmShare * m.fbmFulfillmentAndGateway)}/order | ` +
         `UPC (${u.upcCount} items) = ${formatCAD(u.upcMonthlyCost)}/mo + ${formatCAD(u.upcLabelCostPerUnit)}/u label | Contrib/Order = ${formatCAD(m.blendedContributionPerOrder)}`;
 
