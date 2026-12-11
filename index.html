@@ -209,7 +209,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.21 • Constants verified 2026-12-11
+            v1.10.22 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -605,8 +605,8 @@
             class="w-full styled-range my-2"
           />
           <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-            <span class="why-chip">Why 17.647%</span>
-            The default price carries an exact <strong>+17.647% referral-recovery adjustment</strong> — the precise break-even uplift that makes the price self-fund Amazon's 15% referral fee instead of eating your margin. <strong>Why start 100% FBM:</strong> with zero FBA volume there are no FBA fulfillment, fuel, storage, or inbound placement fees to guess at — FlagShip's real per-order cost is known, margin stays protected while keyword conversion is still unproven, and FBA can be dialed in with the slider once volume justifies it. Amazon's take is <strong>both a percentage and fees</strong>; at 0% FBA only the 15% referral applies. Defaults to 100% FBM / 0% FBA.
+            <span class="why-chip">Why 100% FBM</span>
+            <strong>Starting fully FBM is deliberate:</strong> with zero FBA volume there are no FBA fulfillment, fuel, storage, or inbound placement fees to guess at — FlagShip's real per-order cost is known, margin stays protected while keyword conversion is still unproven, and FBA can be dialed in with this slider once volume justifies it. Amazon's take is <strong>both a percentage and fees</strong>; at 0% FBA only the 15% referral applies, carried by the price via the +17.647% referral-recovery adjustment (see the referral slider above). Defaults to 100% FBM / 0% FBA.
           </p>
           <label class="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-700 cursor-pointer">
             <input
@@ -2053,7 +2053,7 @@
       'Why 300%': 'markupPct',
       'Why $9.99': 'shippingCharged',
       'Why +17.647%': 'referralAdjPct',
-      'Why 17.647%': 'amazonSharePct',
+      'Why 100% FBM': 'amazonSharePct',
       'Why $11.50': 'courierCost',
       'Why $1.35': 'packagingCost',
       'Why $4.75': 'fbaFulfillmentPerUnit',
@@ -2578,7 +2578,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.21';
+    const CURRENT_VERSION = '1.10.22';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
