@@ -228,7 +228,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.30 • Constants verified 2026-12-11
+            v1.10.31 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -928,6 +928,29 @@
             onclick="estimateUnifiedStorage()"
             class="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer"
           >Estimate from today's rates</button>
+        </div>
+
+        <!-- Aged (>180-day) Storage Surcharge -->
+        <div class="rounded-xl bg-[#faf9f6] border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="inputAgedStorage" class="text-xs font-semibold text-slate-800">Aged Storage Surcharge, &gt;180 Days ($/mo)</label>
+            <span id="dispAgedStorage" class="text-xs font-bold text-slate-900 tabular-nums cursor-pointer" data-why-text="The long-storage line: Amazon's aged-inventory surcharge (successor to the old long-term storage fee) applies once stock sits past the 180-day threshold, and it ramps the longer inventory stays. Enter your monthly amount from Seller Central's aged inventory table — this page starts it at $0.00 and never invents the number. Dormant when the Unified Storage rate is in use (that fee already folds aging in — leave this at $0 to avoid double counting), when FBA % = 0, or when avg. inventory age is ≤180 days.">—</span>
+          </div>
+          <input
+            type="number"
+            id="inputAgedStorage"
+            min="0"
+            max="50000"
+            step="1"
+            value="0"
+            onchange="handleNumberInput('agedStorageSurchargeMonthly', this.value, 0, 50000)"
+            class="w-full px-3 py-1.5 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
+            <span class="why-chip">What it is</span>
+            <span class="fba-active-note">Inactive when FBA % = 0.</span>
+            Amazon charges progressively more for stock that sits past the 180-day mark (the aged-inventory surcharge that replaced the old long-term storage fee). This field tracks it as its own monthly line while you use classic storage mode. It activates only when all three hold: FBA % &gt; 0, the Unified Storage rate is $0 (that fee already includes aging — entering both would double count), and avg. inventory age is past 180 days. When active it joins the scale-with-FBA-share rule and flows into the monthly storage line and per-order math. Enter the amount from Seller Central's aged inventory table; reset with ↺ like every other field.
+          </p>
         </div>
 
         <!-- Monthly Ad Spend -->
@@ -1996,6 +2019,7 @@
       fbaInboundPerUnit: FBA_INBOUND_PLACEMENT_DEFAULT_PER_UNIT,
       fbaInboundUnitsPerMonth: 0,
       unifiedStorageRate: 0,
+      agedStorageSurchargeMonthly: 0,
       avgInventoryAgeDays: 60,
       amazonSharePct: 0,
       gatewayPct: 2.9,
@@ -2432,13 +2456,24 @@
       const unifiedStorageRate = Math.max(0, state.unifiedStorageRate === undefined ? 0 : state.unifiedStorageRate);
       const avgInventoryAgeDays = Math.max(0, state.avgInventoryAgeDays === undefined ? 60 : state.avgInventoryAgeDays);
       const unifiedStorageActive = unifiedStorageRate > 0;
-      const baseMonthlyStorage = unifiedStorageActive ? unifiedStorageRate : monthlyWarehouseStorage;
+      // v1.10.31: aged (>180-day) storage surcharge — the long-storage line for classic-mode
+      // tracking. Applies only when the Unified Storage rate is NOT in use (that fee already
+      // folds aging into one rate; adding both would double count), inventory age is past the
+      // 180-day threshold, and FBA is in use. Joins the scale-with-FBA-share rule like the
+      // other storage lines. Default $0 — the page never invents this number.
+      const agedStorageSurchargeMonthly = Math.max(0, state.agedStorageSurchargeMonthly === undefined ? 0 : state.agedStorageSurchargeMonthly);
+      const agedStorageActive = !unifiedStorageActive && avgInventoryAgeDays > 180 && agedStorageSurchargeMonthly > 0;
+      const agedMonthlyRaw = agedStorageActive ? agedStorageSurchargeMonthly : 0;
+      const baseMonthlyStorage = (unifiedStorageActive ? unifiedStorageRate : monthlyWarehouseStorage) + agedMonthlyRaw;
       const fbaInboundMonthlyRaw = fbaInboundPerUnit * fbaInboundUnitsPerMonth;
       const activeFbaInboundMonthly = fbaShare > 0
         ? (state.scaleStorageWithFbaShare ? fbaInboundMonthlyRaw * fbaShare : fbaInboundMonthlyRaw)
         : 0;
       const activeMonthlyWarehouseStorage = fbaShare > 0
         ? (state.scaleStorageWithFbaShare ? baseMonthlyStorage * fbaShare : baseMonthlyStorage)
+        : 0;
+      const activeAgedStorageMonthly = fbaShare > 0
+        ? (state.scaleStorageWithFbaShare ? agedMonthlyRaw * fbaShare : agedMonthlyRaw)
         : 0;
       const warehouseStoragePerOrder = totalOrders > 0 ? activeMonthlyWarehouseStorage / totalOrders : 0;
       const fbaInboundPerOrder = totalOrders > 0 ? activeFbaInboundMonthly / totalOrders : 0;
@@ -2509,6 +2544,9 @@
         activeFbaInboundMonthly,
         fbaInboundPerOrder,
         activeMonthlyWarehouseStorage,
+        agedStorageActive,
+        agedStorageSurchargeMonthly,
+        activeAgedStorageMonthly,
         warehouseStoragePerOrder,
         upc,
         fbaShare,
@@ -2684,7 +2722,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.30';
+    const CURRENT_VERSION = '1.10.31';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2767,6 +2805,7 @@
       { key: 'fbaInboundPerUnit', id: 'inputFbaInboundPerUnit', label: 'Inbound Placement ($/u)' },
       { key: 'fbaInboundUnitsPerMonth', id: 'inputFbaInboundUnits', label: 'Inbound Units / mo' },
       { key: 'unifiedStorageRate', id: 'inputUnifiedStorage', label: 'Unified Storage ($/mo)' },
+      { key: 'agedStorageSurchargeMonthly', id: 'inputAgedStorage', label: 'Aged Storage Surcharge ($/mo)' },
       { key: 'avgInventoryAgeDays', id: 'inputAvgInventoryAgeDays', label: 'Avg Inventory Age (days)' },
       { key: 'amazonSharePct', id: 'sliderAmazonShare', label: 'FBA Share (%)' },
       { key: 'gatewayPct', id: 'inputGatewayPct', label: 'WooGateway (%)' },
@@ -3606,6 +3645,11 @@
         ? (fbaActive ? `${formatCAD(m.unifiedStorageRate)}/mo` : `${formatCAD(m.unifiedStorageRate)}/mo set (inactive — 0% FBA)`)
         : (fbaActive ? '$0.00/mo' : '$0.00/mo (inactive — 0% FBA)');
 
+      document.getElementById('inputAgedStorage').value = m.agedStorageSurchargeMonthly.toFixed(2);
+      document.getElementById('dispAgedStorage').textContent = m.agedStorageActive
+        ? `${formatCAD(m.activeAgedStorageMonthly)}/mo active (entered ${formatCAD(m.agedStorageSurchargeMonthly)}${state.scaleStorageWithFbaShare ? ` scaled at ${Math.round(m.fbaShare * 100)}% FBA` : ''})`
+        : '$0.00/mo (dormant)';
+
       document.getElementById('inputAdSpend').value = m.adSpend.toFixed(2);
       document.getElementById('dispAdSpend').textContent = `${formatCAD(m.adSpend)}/mo`;
 
@@ -3795,23 +3839,50 @@
 
       set('h2hReferral', `${formatCAD(m.fbaReferralFee)}/u (15% of ${formatCAD(m.orderGrossProceeds)})`);
 
-      const parts = [];
-      if (m.fbaLowPriceEligible) parts.push('Low-Price −$0.80');
-      if (m.fbaDangerousGoods) parts.push('DG +$0.11');
-      if (m.fbaPeakUpliftPct > 0 && m.fbaSeasonPeak) parts.push(`peak +${m.fbaPeakUpliftPct}%`);
-      if (m.fbaFuelSurchargePct > 0) parts.push(`fuel ${m.fbaFuelSurchargePct}%`);
-      set('h2hFulfill', `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u (base ${formatCAD(m.fbaFulfillmentPerUnit)}${parts.length ? ' + ' + parts.join(' + ') : ''})`);
+      // Stepwise stacking order per Amazon.ca's schedule: base → Low-Price → peak → DG → fuel.
+      const fulSteps = [`base ${formatCAD(m.fbaFulfillmentPerUnit)}`];
+      let fulAfter = m.fbaFulfillmentPerUnit;
+      if (m.fbaLowPriceEligible) {
+        fulAfter = Math.max(0, fulAfter - 0.80);
+        fulSteps.push(`−$0.80 Low-Price = ${formatCAD(fulAfter)}`);
+      }
+      if (m.fbaSeasonPeak && m.fbaPeakUpliftPct > 0) {
+        fulAfter = fulAfter * (1 + m.fbaPeakUpliftPct / 100);
+        fulSteps.push(`+${m.fbaPeakUpliftPct}% peak = ${formatCAD(fulAfter)}`);
+      }
+      if (m.fbaDangerousGoods) {
+        fulAfter = fulAfter + 0.11;
+        fulSteps.push(`+$0.11 DG = ${formatCAD(fulAfter)}`);
+      }
+      if (m.fbaFuelSurchargePct > 0) {
+        fulAfter = fulAfter * (1 + m.fbaFuelSurchargePct / 100);
+        fulSteps.push(`+${m.fbaFuelSurchargePct}% fuel = ${formatCAD(fulAfter)}`);
+      }
+      set('h2hFulfill', `${formatCAD(m.fbaFulfillmentPerUnitEffective)}/u = ${fulSteps.join(' → ')}`);
 
       let storageText;
+      let storageBubble;
       if (m.fbaShare === 0 && !m.unifiedStorageActive) {
         storageText = `$0.00/mo — 0% FBA, nothing stored at Amazon (your ${formatCAD(m.monthlyWarehouseStorage)}/mo warehouse estimate activates only when FBA % > 0)`;
+        storageBubble = `Monthly storage is Amazon-side only: at 0% FBA it is always $0.00 because nothing is ever stored in an Amazon warehouse — the Warehouse Storage input (${formatCAD(m.monthlyWarehouseStorage)}/mo estimate) stays dormant until FBA % > 0. This is the fee your director is avoiding: Amazon's age-based unified storage (from Feb 1, 2027) keeps today's rates for stock ≤180 days old and charges progressively more the longer it sits, so slow-moving FBA inventory is where storage fees balloon. Source: Seller Central storage fee guidance, verified 2026-12-11.`;
       } else if (m.fbaShare === 0) {
         storageText = `$0.00/mo — 0% FBA, nothing stored at Amazon (unified age-based rate ${formatCAD(m.unifiedStorageRate)}/mo entered, also dormant)`;
+        storageBubble = `Monthly storage is Amazon-side only: at 0% FBA it is always $0.00 even though a unified age-based rate of ${formatCAD(m.unifiedStorageRate)}/mo is entered — nothing is ever stored in an Amazon warehouse. The moment FBA % rises above 0 this line activates at that rate. Source: Seller Central storage fee guidance, verified 2026-12-11.`;
       } else {
         const storageLabel = m.unifiedStorageActive ? 'unified age-based' : 'classic monthly';
-        storageText = `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo ${storageLabel} • ${formatCAD(m.warehouseStoragePerOrder)}/order at ${Math.round(m.fbaShare * 100)}% FBA`;
+        const agedNote = m.agedStorageActive
+          ? ` + ${formatCAD(m.activeAgedStorageMonthly)}/mo aged >180-day surcharge`
+          : (m.agedStorageSurchargeMonthly > 0 && m.unifiedStorageActive
+            ? ' (aged surcharge field dormant — the unified rate already folds aging in)'
+            : (m.avgInventoryAgeDays > 180 && !m.unifiedStorageActive
+              ? ' — inventory age is past 180 days: enter an aged surcharge above to track it'
+              : ''));
+        storageText = `${formatCAD(m.activeMonthlyWarehouseStorage)}/mo ${storageLabel}${agedNote} • ${formatCAD(m.warehouseStoragePerOrder)}/order at ${Math.round(m.fbaShare * 100)}% FBA`;
+        storageBubble = `Monthly storage at ${Math.round(m.fbaShare * 100)}% FBA: ${m.unifiedStorageActive ? `unified age-based rate ${formatCAD(m.unifiedStorageRate)}/mo (replaces the Warehouse Storage line)` : `classic monthly rate ${formatCAD(m.monthlyWarehouseStorage)}/mo`}${state.scaleStorageWithFbaShare ? `, scaled by the FBA share` : ''}${m.agedStorageActive ? `, plus the ${formatCAD(m.activeAgedStorageMonthly)}/mo aged >180-day surcharge` : ''}. Amazon's age-based unified storage (from Feb 1, 2027) keeps today's rates for stock ≤180 days old and charges progressively more the longer it sits — at your avg. age of ${Math.round(m.avgInventoryAgeDays)} days${m.avgInventoryAgeDays > 180 ? ' this stock is past the threshold' : ' this stock is within the ≤180-day band'}. Source: Seller Central storage fee guidance, verified 2026-12-11.`;
       }
       set('h2hStorage', storageText);
+      const storageEl = document.getElementById('h2hStorage');
+      if (storageEl) storageEl.setAttribute('data-why-text', storageBubble);
 
       set('h2hInbound', m.fbaInboundPerUnit > 0
         ? `${formatCAD(m.activeFbaInboundMonthly)}/mo (${formatCAD(m.fbaInboundPerUnit)}/u × ${m.fbaInboundUnitsPerMonth} u)`
