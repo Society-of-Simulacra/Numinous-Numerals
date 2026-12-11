@@ -154,6 +154,27 @@
       background: #fef3c7;
       color: #92400e;
     }
+
+    /* v1.10.6 Acronym tap-toast: expansion shown at the bottom of the screen on tap */
+    #acrToast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 70;
+      max-width: 92vw;
+      background: #1e1b4b;
+      color: #e0e7ff;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      text-align: center;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#f6f5f1] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -179,7 +200,7 @@
             Preset: Baseline ($50 Ads)
           </span>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 tabular-nums">
-            v1.10.5 • Constants verified 2026-12-11
+            v1.10.6 • Constants verified 2026-12-11
           </span>
           <button type="button" id="btnCheckVersion" onclick="checkLatestVersion()" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 cursor-pointer">⟳ Check Version</button>
           <span id="versionCheckStatus" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums"></span>
@@ -433,6 +454,9 @@
         <button type="button" onclick="hideStatusBanner()" class="text-xs font-bold underline cursor-pointer shrink-0">Dismiss</button>
       </div>
     </div>
+
+    <!-- v1.10.6 Acronym tap-toast (static element — JS only fills and fades it) -->
+    <div id="acrToast" aria-live="polite"></div>
 
     <!-- 2. INTERACTIVE LIVE VARIABLES, GS1 UPC TIERS & FIXED MONTHLY STACK -->
     <section id="sec-variables" aria-label="Interactive Live Variables and Fixed Monthly Stack" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
@@ -1912,10 +1936,39 @@
       el.classList.remove('hidden');
     }
 
+    let statusBannerTimer = null;
+
+    function showStatusBannerAuto(msg, ms) {
+      showStatusBanner(msg);
+      if (statusBannerTimer) clearTimeout(statusBannerTimer);
+      statusBannerTimer = setTimeout(hideStatusBanner, ms || 4000);
+    }
+
     function hideStatusBanner() {
+      if (statusBannerTimer) { clearTimeout(statusBannerTimer); statusBannerTimer = null; }
       const el = document.getElementById('statusBanner');
       if (el) el.classList.add('hidden');
     }
+
+    // v1.10.6: acronym tap-toast lives in the main script (with a static element) so it does
+    // not depend on the linker script's own listener; both handlers are idempotent.
+    let acrToastTimer = null;
+
+    function showAcrToast(text) {
+      const el = document.getElementById('acrToast');
+      if (!el || !text) return;
+      el.textContent = text;
+      el.style.opacity = '1';
+      if (acrToastTimer) clearTimeout(acrToastTimer);
+      acrToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    document.addEventListener('click', function (e) {
+      const t = e.target;
+      const link = t && t.closest ? t.closest('a.acr-link') : null;
+      if (!link) return;
+      showAcrToast(link.getAttribute('data-full') || link.textContent);
+    }, true);
 
     function evaluateFbmHealth() {
       const notes = [];
@@ -2343,7 +2396,7 @@
       renderAll();
     }
 
-    const CURRENT_VERSION = '1.10.5';
+    const CURRENT_VERSION = '1.10.6';
 
     function parseVersionFromMessage(msg) {
       const match = /v?(\d+\.\d+(?:\.\d+)?)/.exec(msg || '');
@@ -2810,7 +2863,7 @@
       renderFixedStackGrid();
       renderRecommendedActions();
       renderAll();
-      showStatusBanner('Reset to defaults: 100% FBM (you ship) / 0% FBA, 385 GS1 items ($78.75/mo), $15 COGS, 300% markup ($60), $50/mo ads.');
+      showStatusBannerAuto('Reset to defaults: 100% FBM (you ship) / 0% FBA, 385 GS1 items ($78.75/mo), $15 COGS, 300% markup ($60), $50/mo ads.', 4000);
     }
 
     function renderFixedStackGrid() {
@@ -3533,6 +3586,8 @@
 
     var toastEl = null;
     function showToast(text) {
+      // v1.10.6: prefer the main script's toast (static element); fall back to a local one.
+      if (typeof window.showAcrToast === 'function') { window.showAcrToast(text); return; }
       try {
         if (!toastEl) {
           toastEl = document.createElement('div');
